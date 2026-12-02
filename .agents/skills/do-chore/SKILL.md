@@ -52,7 +52,7 @@ then run the review again. Repeat until the reviewer approves without any MAJOR 
 Runs on Sonnet 5.5.
 
 - Clean up the history, have the `reviewer` subagent review the cleaned-up commits, push the chore branch, create the PR, wait for `ci`, and handle CI failures and PR review
-  findings with the `finish-work` skill (`.agents/skills/finish-work`, section "Create PR").
+  findings with the `finish-work` skill (`.agents/skills/finish-work`, procedures "Create PR" and "Read review findings").
 - Do not finalize until the user approves.
 
 ## 6. Finalize
@@ -60,11 +60,11 @@ Runs on Sonnet 5.5.
 Runs on Sonnet 5.5.
 
 - Wait for the user's explicit approval of the PR in the conversation. GitHub does not allow approving your own PR, so this is the approval.
-- Then finalize the history, push, and wait for `ci` with the `finish-work` skill (section "Finalize history"). There is no OpenSpec change to archive.
+- Then finalize the history, push, and wait for `ci` with the `finish-work` skill (procedure "Finalize history"). There is no OpenSpec change to archive.
 
 ## 7. Merge
 
 Runs on Sonnet 5.5.
 
-- Only when `ci` is green and the user has approved, merge the PR with the `finish-work` skill (section "Merge").
+- Only when `ci` is green and the user has approved, merge the PR with the `finish-work` skill (procedure "Merge").
 - Never merge without the user's approval.

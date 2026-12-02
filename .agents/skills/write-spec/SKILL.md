@@ -68,9 +68,9 @@ Runs on Sonnet 5.5.
 Runs on Sonnet 5.5.
 
 - Clean up the history, have the `reviewer` subagent review the cleaned-up commits, push the docs branch, create the PR, wait for `ci`, and handle CI failures and PR review
-  findings with the `finish-work` skill (`.agents/skills/finish-work`, section "Create PR").
+  findings with the `finish-work` skill (`.agents/skills/finish-work`, procedures "Create PR" and "Read review findings").
 - The PR refers to the Story and does not close it.
-- Triage PR review findings with `finish-work` (section "Read review findings"), then fix CI failures and the valid findings. A consistency fix only brings an artifact in line with what was approved; picking a side in a contradiction is a plan change.
+- Triage PR review findings with `finish-work` (procedure "Read review findings"), then fix CI failures and the valid findings. A consistency fix only brings an artifact in line with what was approved; picking a side in a contradiction is a plan change.
   - A fix of wording, consistency or formatting that does not change meaning is a plain fixup commit that needs no new approval (the Implement step as `finish-work` defines it for `write-spec`). After it, run only the reviewer pass of step 5 with the `reviewer` subagent, with no `/model` switch and no step 6, and repeat until the verdict is APPROVE before pushing, treating a finding that changes meaning as the next bullet says.
   - Any other fix, one that changes a requirement, scenario, design decision or task, goes back to step 4, then through steps 5 and 6. After approval, resume as step 6 says.
 - Do not finalize until the user approves.
@@ -80,12 +80,12 @@ Runs on Sonnet 5.5.
 Runs on Sonnet 5.5.
 
 - Wait for the user's explicit approval of the PR in the conversation. GitHub does not allow approving your own PR, so this is the approval.
-- Then finalize the history, push, and wait for `ci` with the `finish-work` skill (section "Finalize history"). Never archive the change: it stays in `openspec/changes/`.
+- Then finalize the history, push, and wait for `ci` with the `finish-work` skill (procedure "Finalize history"). Never archive the change: it stays in `openspec/changes/`.
 
 ## 9. Merge
 
 Runs on Sonnet 5.5.
 
-- Only when `ci` is green and the user has approved, merge the PR with the `finish-work` skill (section "Merge").
+- Only when `ci` is green and the user has approved, merge the PR with the `finish-work` skill (procedure "Merge").
 - Never merge without the user's approval.
 - Then tell the user that the spec is merged and name the change. The Story stays open.
