@@ -14,13 +14,17 @@ One `### <field label>` section per form field, in form order, separated by blan
 ```markdown
 ### What happened?
 
-What you see, and what you expected to happen instead.
+What you see (the actual behavior).
 
 ### Steps to reproduce
 
 1. Go to '...'
 2. Enter '...'
 3. See error
+
+### Expected
+
+How it should behave after the fix.
 
 ### Proposed fix
 
@@ -36,6 +40,7 @@ Version 1.2.3 on Ubuntu 24.04
 ```
 
 - Fill the required fields of the form (currently `What happened?` and `Steps to reproduce`) always. If `bug_report.yml` changed, follow it over the example above.
+- Fill `Expected` only with the behavior the user stated for after the fix; keep it separate from `What happened?`. Never guess it; otherwise write `_No response_`.
 - Fill `Proposed fix` only with a cause or fix the user gave. Never guess one; otherwise write `_No response_`.
 - For an empty optional field, keep the heading and write `_No response_`, as GitHub does for forms. For empty logs, write `_No response_` as plain text, not in a code block.
 - Render non-empty `Relevant log output` as a fenced `shell` code block, because the form sets `render: shell`.
