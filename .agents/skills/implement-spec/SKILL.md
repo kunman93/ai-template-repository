@@ -27,7 +27,7 @@ Runs on Sonnet 5.5.
 - If any of these exists, tell the user, ask what to do and create no branch:
   - The branch `feature/<change-name>` locally (`git show-ref --verify refs/heads/feature/<change-name>`).
   - The branch `feature/<change-name>` on origin (`git ls-remote --exit-code --heads origin feature/<change-name>`).
-- Otherwise create a branch `feature/<change-name>` based on `origin/<default-branch>`.
+- Otherwise create a branch `feature/<change-name>` based on `origin/<default-branch>` with the [Worktree](../finish-work/SKILL.md#worktree) procedure of the `finish-work` skill.
 
 ## 2. Verify clean state
 

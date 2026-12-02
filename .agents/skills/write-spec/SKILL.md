@@ -27,7 +27,7 @@ Runs on Sonnet 5.5.
   - `openspec/changes/<change-name>/` on `origin/<default-branch>`.
   - The branch `docs/<change-name>-spec` locally (`git show-ref --verify refs/heads/docs/<change-name>-spec`).
   - The branch `docs/<change-name>-spec` on origin (`git ls-remote --exit-code --heads origin docs/<change-name>-spec`).
-- Create a branch `docs/<change-name>-spec` based on `origin/<default-branch>`.
+- Create a branch `docs/<change-name>-spec` based on `origin/<default-branch>` with the [Worktree](../finish-work/SKILL.md#worktree) procedure of the `finish-work` skill.
 
 ## 2. Verify clean state
 

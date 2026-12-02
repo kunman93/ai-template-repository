@@ -22,7 +22,7 @@ The main session runs on Sonnet 5.5, except steps 3, 4 and 5, which always run o
 Runs on Sonnet 5.5.
 
 - Fetch `<default-branch>` from origin.
-- Create a branch `feature/<branch-name-based-on-issue>` based on `origin/<default-branch>`.
+- Create a branch `feature/<branch-name-based-on-issue>` based on `origin/<default-branch>` with the [Worktree](../finish-work/SKILL.md#worktree) procedure of the `finish-work` skill.
 
 ## 2. Verify clean state
 

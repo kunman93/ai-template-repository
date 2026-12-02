@@ -130,21 +130,8 @@ Load the matching skill before starting any work, and follow it:
 - Maintenance the user explicitly asked for: `do-chore` (`chore/` branch).
 - Applying the project-specific Setup of a repository created from the template (default branch, Commands, `ci` steps, security link, stack skills, `ci` ruleset): `setup-repository` (`chore/setup-repository` branch).
 
-When a workflow creates its branch, ask the user with the `ask_user` tool whether to run it in a git worktree or
-in the current checkout, and run it where the user chose. Ask once. When resuming a branch, use the checkout where it
-is already checked out (`git worktree list` shows it).
-
-- Worktree: in place of the step that creates the branch, run
-  `git worktree add -b <branch> ../<main-checkout-directory>-<branch-with-slashes-as-dashes> origin/<default-branch>`.
-  Fetch `origin/<default-branch>` first. Choosing a worktree is the permission for creating it outside the repository.
-- Run every command, file read and file edit, and every subagent (such as `reviewer`), in the worktree directory:
-  use paths under it and name it in each subagent prompt. Never edit the main checkout.
-- After the PR is merged, run these from the main checkout, in this order:
-  1. The fast-forward step of the Merge procedure of the `finish-work` skill.
-  2. `git worktree remove <path>`. If it refuses, ask the user; never use `--force` on your own.
-  3. `git branch -d <branch>`. If it refuses, ask the user.
-- Remove a worktree without a merged PR only when the user explicitly abandons the workflow. Never use
-  `git branch -D` on your own: ask first, and name the commits of the branch that are not on `origin`.
+Every workflow creates its branch with the Worktree procedure of the `finish-work` skill, which first asks the user
+whether to run it in a git worktree or in the current checkout.
 
 Before starting any of these workflows, also sync the local OpenSpec CLI with the version recorded in `.openspec-version`
 (in repositories with automatic updates enabled, CI rewrites it with the latest CLI). Do not do this for a chore that updates OpenSpec; that chore must also rewrite `.openspec-version`

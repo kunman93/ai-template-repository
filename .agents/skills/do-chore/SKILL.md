@@ -21,7 +21,7 @@ The whole workflow runs on Sonnet 5.5 in the main session. Step 4 runs the `revi
 Runs on Sonnet 5.5.
 
 - Fetch `<default-branch>` from origin.
-- Create a branch `chore/<branch-name>` based on `origin/<default-branch>`.
+- Create a branch `chore/<branch-name>` based on `origin/<default-branch>` with the [Worktree](../finish-work/SKILL.md#worktree) procedure of the `finish-work` skill.
 
 ## 2. Verify clean state
 

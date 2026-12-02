@@ -106,7 +106,7 @@ Runs on Sonnet 5.5. Skip this step when no file change was confirmed.
 
 - Never commit on the default branch; it is read-only.
 - On `chore/setup-repository`, commit there. On `<gh-default>`, create `chore/setup-repository` from
-  `origin/<gh-default>`.
+  `origin/<gh-default>` with the [Worktree](../finish-work/SKILL.md#worktree) procedure of the `finish-work` skill.
 - Make the confirmed changes and commit them with the `.agents/skills/git-commit` skill, one logical change per commit.
 - Check that `ci.yml` is still valid YAML with a job named `ci`.
 

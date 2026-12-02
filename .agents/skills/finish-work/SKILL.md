@@ -5,7 +5,7 @@ description: 'Finish a Story, spec, bug fix or chore after its implementation is
 
 # Finish a Story, Spec, Bug Fix or Chore
 
-Procedures for the Create PR, Archive (`implement-story` and `implement-spec`) or Finalize (`write-spec`, bug fixes and chores), and Merge steps of the `implement-story`, `write-spec`, `implement-spec`, `fix-bug`, `do-chore` and `setup-repository` workflow skills. The approval gates stay in those skills. Every step runs on Sonnet 5.5 in the main session, except the commit review, which runs in the `reviewer` subagent pinned to Opus 5.5, so run the model and agent check of the workflow skill in use first. For `setup-repository`, "the Implement step" below means its step 3 (Branch and commit). For `write-spec`, "the Implement step" means a fixup commit on the change's files for a fix that does not change their meaning (anything else goes back to its steps 4 to 6), and "the Review step" means the reviewer-only pass that step 7 of `write-spec` describes.
+Procedures for the Create PR, Archive (`implement-story` and `implement-spec`) or Finalize (`write-spec`, bug fixes and chores), and Merge steps of the `implement-story`, `write-spec`, `implement-spec`, `fix-bug`, `do-chore` and `setup-repository` workflow skills. The approval gates stay in those skills. It also holds the Worktree procedure that their branch step uses. Every step runs on Sonnet 5.5 in the main session, except the commit review, which runs in the `reviewer` subagent pinned to Opus 5.5, so run the model and agent check of the workflow skill in use first. For `setup-repository`, "the Implement step" below means its step 3 (Branch and commit). For `write-spec`, "the Implement step" means a fixup commit on the change's files for a fix that does not change their meaning (anything else goes back to its steps 4 to 6), and "the Review step" means the reviewer-only pass that step 7 of `write-spec` describes.
 
 ## Create PR
 
@@ -187,3 +187,39 @@ the script, run `.agents/skills/finish-work/scripts/check-commits.test.sh`.
 2. If GitHub refuses because `<default-branch>` moved since the Archive or Finalize step, run [Finalize history](#finalize-history)
    (this includes the Commands section checks; handle `ci` failures as described there), and tell the user.
 3. Never merge without the user's approval.
+4. If the work ran in a worktree, clean it up as described in [Worktree](#worktree).
+
+## Worktree
+
+Used by the branch step of every workflow skill, and by Merge.
+
+### Create the branch
+
+1. Ask the user with the `ask_user` tool whether to run the workflow in a git worktree or in the current checkout, and
+   run it where the user chose. Ask once. When resuming a branch, use the checkout where it is already checked out
+   (`git worktree list` shows it).
+2. Current checkout: create the branch from `origin/<default-branch>`.
+3. Worktree: fetch `origin/<default-branch>`, then run
+   `git worktree add --no-track -b <branch> ../<main-checkout-directory>-<branch-with-slashes-as-dashes> origin/<default-branch>`.
+   - `--no-track` keeps the branch from tracking `origin/<default-branch>`.
+   - Choosing a worktree is the permission for creating it outside the repository.
+
+### Work in the worktree
+
+- Run every command, file read and file edit, and every subagent (such as `reviewer`), in the worktree directory: use
+  paths under it and name it in each subagent prompt.
+- Never edit the main checkout.
+
+### Clean up
+
+After the PR is merged, run these from the main checkout, in this order:
+
+1. The fast-forward step of [Merge](#merge).
+2. `git worktree remove <path>`. If it refuses, ask the user; never use `--force` on your own. It also deletes ignored
+   files such as `.env`: tell the user if any exist.
+3. Delete the local branch. From another checkout `git branch -d` refuses even after a merge, so check instead:
+   - If `git merge-base --is-ancestor <branch> origin/<default-branch>` succeeds, run `git branch -D <branch>`.
+   - Otherwise ask the user and name the commits of the branch that are not on `origin/<default-branch>`.
+
+Remove a worktree without a merged PR only when the user explicitly abandons the workflow. Never use `git branch -D` on
+a branch that fails the check above without asking first.
