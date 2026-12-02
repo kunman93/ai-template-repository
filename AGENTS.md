@@ -55,7 +55,7 @@ the `finish-work` skill (`git merge --ff-only origin/<default-branch>`).
   `finish-work` skill, always with `git push --force-with-lease --force-if-includes`. That skill is the explicit
   request for the history changes (such as `git rebase`, `git commit --amend` and `git reset --hard`) and force pushes
   that the `git-commit` skill requires.
-- Delete a feature branch only after its PR has been merged (see the Merge section of the `finish-work` skill).
+- Delete a feature branch only after its PR has been merged (see the Merge procedure of the `finish-work` skill).
 
 **Never**:
 
