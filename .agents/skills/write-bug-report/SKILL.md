@@ -22,6 +22,10 @@ What you see, and what you expected to happen instead.
 2. Enter '...'
 3. See error
 
+### Proposed fix
+
+The suspected root cause and how to fix it.
+
 ### Environment
 
 Version 1.2.3 on Ubuntu 24.04
@@ -32,6 +36,7 @@ Version 1.2.3 on Ubuntu 24.04
 ```
 
 - Fill the required fields of the form (currently `What happened?` and `Steps to reproduce`) always. If `bug_report.yml` changed, follow it over the example above.
+- Fill `Proposed fix` only with a cause or fix the user gave. Never guess one; otherwise write `_No response_`.
 - For an empty optional field, keep the heading and write `_No response_`, as GitHub does for forms. For empty logs, write `_No response_` as plain text, not in a code block.
 - Render non-empty `Relevant log output` as a fenced `shell` code block, because the form sets `render: shell`.
 - Make the steps reproducible with the exact input data and the order of steps, so a failing test can be written from them.

@@ -27,6 +27,11 @@ body:
     validations:
       required: true
   - type: textarea
+    id: proposed-fix
+    attributes:
+      label: Proposed fix
+      description: The suspected root cause and how to fix it, if you know.
+  - type: textarea
     id: environment
     attributes:
       label: Environment
