@@ -128,19 +128,19 @@ Load the matching skill before starting any work, and follow it:
 - Maintenance the user explicitly asked for: `do-chore` (`chore/` branch).
 - Applying the project-specific Setup of a repository created from the template (default branch, Commands, `ci` steps, security link, stack skills, `ci` ruleset): `setup-repository` (`chore/setup-repository` branch).
 
-Before starting any of these workflows, sync the local OpenSpec CLI with the version stamped in the generated files
-(in the template repository, CI regenerates them with the latest CLI). Do not do this for a chore that updates OpenSpec.
+Before starting any of these workflows, sync the local OpenSpec CLI with the version recorded in `.openspec-version`
+(in the template repository, CI rewrites it with the latest CLI). Do not do this for a chore that updates OpenSpec; that chore must also rewrite `.openspec-version`
+with `openspec --version > .openspec-version`.
 
 1. Run `git fetch origin <default-branch>`.
-2. Read the stamps from `origin/<default-branch>`, not from the working tree, which can be out of date:
-   `git grep -h generatedBy origin/<default-branch> -- '.agents/skills/openspec-*/SKILL.md'`.
+2. Read the version from `origin/<default-branch>`, not from the working tree, which can be out of date:
+   `git show origin/<default-branch>:.openspec-version`.
 3. Skip the rest if any of these is true:
-   - There are no stamped files.
+   - `.openspec-version` does not exist on `origin/<default-branch>`.
    - The fetch fails or `origin/<default-branch>` does not exist.
    - The CLI is not installed.
-   - The stamps disagree (tell the user).
-4. Compare the stamp with `openspec --version`. If it is a plain `x.y.z` version that differs, run
-   `npm install --global --ignore-scripts @fission-ai/openspec@<stamp>`.
+4. Compare the version with `openspec --version`. If it is a plain `x.y.z` version that differs, run
+   `npm install --global --ignore-scripts @fission-ai/openspec@<version>`.
    - Do this without asking. It is the one exception to the rule above on modifying anything outside the repository.
    - If the install fails, tell the user and continue. Do not retry with elevated rights.
 
