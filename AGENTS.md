@@ -131,7 +131,7 @@ Load the matching skill before starting any work, and follow it:
 - Applying the project-specific Setup of a repository created from the template (default branch, Commands, `ci` steps, security link, stack skills, `ci` ruleset): `setup-repository` (`chore/setup-repository` branch).
 
 Before starting any of these workflows, sync the local OpenSpec CLI with the version recorded in `.openspec-version`
-(in the template repository, CI rewrites it with the latest CLI). Do not do this for a chore that updates OpenSpec; that chore must also rewrite `.openspec-version`
+(in repositories with automatic updates enabled, CI rewrites it with the latest CLI). Do not do this for a chore that updates OpenSpec; that chore must also rewrite `.openspec-version`
 with `openspec --version > .openspec-version`.
 
 1. Run `git fetch origin <default-branch>`.
