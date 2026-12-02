@@ -10,7 +10,7 @@ permissions:
 
 jobs:
   vendored-skills:
-    if: github.repository == 'kunman93/ai-template-repository'
+    if: vars.UPDATE_APP_CLIENT_ID != ''
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -38,7 +38,7 @@ jobs:
           delete-branch: true
 
   openspec:
-    if: github.repository == 'kunman93/ai-template-repository'
+    if: vars.UPDATE_APP_CLIENT_ID != ''
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
