@@ -135,10 +135,12 @@ to archive.
      `git diff --name-only --diff-filter=A origin/<default-branch>...HEAD -- openspec/changes ':!openspec/changes/archive'`.
      If it lists files, archive the change they belong to. If it lists nothing during the Archive step, tell the user that
      no unarchived change was found on the branch.
-   - `write-spec`, `fix-bug`, `do-chore` and `setup-repository`: never archive. Skip this sub-step.
+   - `write-spec`, `fix-bug`, `do-chore` and `setup-repository`: never archive. Skip the archive, but still run the validation below.
 
-   Archive with the `openspec-archive-change` skill on the feature branch and commit. The archive
-   moves the change to `openspec/changes/archive/`, so update any path to it in the PR description.
+   Archive with the `openspec-archive-change` skill on the feature branch and commit.
+   Then run `openspec validate --all --strict`, also when nothing was archived (if the CLI is not installed, tell the user and wait for their decision).
+   If it fails, run `git reset --hard backup/<branch>`, keep the backup, and tell the user with the output (🙋): the approved content must not change without a re-review. Then stop: do not run the commit check, push or delete the backup until the user decides.
+   If it passes and the change was archived, update any path to it in the PR description: the archive moved it to `openspec/changes/archive/`.
 5. Run the [commit check](#commit-check). If it fails, record the commit with `git rev-parse HEAD`, rewrite the
    history to fix every reported commit (for example with a non-interactive rebase that rewords it or adds the
    trailer), verify `git diff <recorded-commit> HEAD` is empty, and run the commit check again. Repeat until it
