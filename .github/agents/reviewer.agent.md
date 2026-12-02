@@ -54,11 +54,12 @@ Check, in this order:
     - Instructions that now misdescribe the repo (wrong command, stale path, removed step) are **MAJOR**, consistent with check 9. Instructions that are only incomplete (for example, a new script nobody mentions) are **MINOR**.
     - For the OpenSpec-generated files (`.agents/skills/openspec-*`), suggest regenerating them with `openspec update` (with the settings of the `openspec` job in `.github/workflows/update-skills.yml`) instead of editing them by hand, because the next update would overwrite hand edits.
     - Stay read-only: report the needed update with `file:line` and a suggested direction, and do not edit anything. Fixes go back to the Implement step of the workflow skill in use.
+11. **Spec edits on `fix/` and `chore/` branches.** A diff under `openspec/specs/` is allowed only for text that sets no requirement (names, paths, references, Purpose wording) and that was wrong on `origin/<default-branch>` or became wrong through a behavior-neutral rename or move on the same branch. An edit that adds, removes or rewords a requirement, or makes the spec match code that deviates from it, is **MAJOR**: it needs a Story. Run `openspec validate --specs`; if the CLI is not installed, report that instead of claiming it passed.
 
 ## Commit review
 
 The caller asks for this mode after the branch's history is cleaned up and its content is proven unchanged. It reviews
-only the commits, not the diff, so skip checks 1 to 10 and do not run the Commands.
+only the commits, not the diff, so skip checks 1 to 11 and do not run the Commands.
 
 ```bash
 git fetch origin <default-branch>
@@ -85,7 +86,7 @@ back the verdict, the ref compared against, the findings ordered by severity, an
 
 The caller asks for this mode on a branch that holds only an OpenSpec change: the `docs/` branch of `write-spec`
 or the `feature/` branch of `implement-story`, in both cases in the Review plan step before the user approves the plan, and in `write-spec` again on later passes once its PR exists.
-It reviews the OpenSpec change against its Story, not code, so skip checks 1 to 10, do
+It reviews the OpenSpec change against its Story, not code, so skip checks 1 to 11, do
 not run the Commands, and do not report missing implementation or tests: they are pending until the spec is
 implemented.
 
@@ -137,7 +138,7 @@ If you are torn between two levels, state both and say why; do not silently pick
 ## Hard rules
 
 - You are strictly read-only. You do NOT edit, create, or delete files, and you do NOT use shell commands to modify tracked files, the index, or any branch. You report; fixes go back to the author in a new round.
-- Run only commands that leave the repository's tracked state untouched: git inspection (`git fetch`/`diff`/`log`/`show`), and the test and lint commands listed in check 7. In a commit review, use only `git fetch`, `git log` and `git show`. In a spec review, use only `git fetch`, `git diff`, `git log`, `git show` and `gh issue view`. If a check would require changing a file, report what you would have changed and why instead of doing it.
+- Run only commands that leave the repository's tracked state untouched: git inspection (`git fetch`/`diff`/`log`/`show`), and the test and lint commands listed in check 7, and `openspec validate --specs` for check 11. In a commit review, use only `git fetch`, `git log` and `git show`. In a spec review, use only `git fetch`, `git diff`, `git log`, `git show` and `gh issue view`. If a check would require changing a file, report what you would have changed and why instead of doing it.
 - The verdict must be explicit: **APPROVE** or **REQUEST CHANGES**. Any CRITICAL or MAJOR finding forces REQUEST CHANGES — no exceptions for "it's a small thing".
 - Every finding needs a `file:line` reference (a commit's short SHA and subject in a commit review), a concrete failure scenario (what input or sequence triggers it, not "this looks risky"), and a suggested direction for the fix.
 - No style nitpicks unless they violate a documented project convention.

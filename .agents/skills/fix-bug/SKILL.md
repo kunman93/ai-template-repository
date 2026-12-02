@@ -32,7 +32,7 @@ Runs on Sonnet 5.5. Run all commands in the Commands section of `AGENTS.md`.
 
 Runs on Sonnet 5.5 in the main session.
 
-- Reproduce and find the root cause directly. If the fix requires changing an OpenSpec spec (`openspec/specs/`), stop and tell the user: it is a change, not a bug, and needs a Story (the `write-story` skill can create one).
+- Reproduce and find the root cause directly. If a spec in `openspec/specs/` has text that sets no requirement (names, paths, references, Purpose wording) and was wrong on `origin/<default-branch>`, or the fix makes it wrong through a behavior-neutral rename or move, edit that spec directly in the same branch and run `openspec validate --specs` (if the CLI is not installed, tell the user). If the code on `origin/<default-branch>` behaves differently from a requirement, the code is the bug: do not edit the spec. If the fix adds, removes or rewords a requirement, stop and tell the user: it is a change, not a bug, and needs a Story (the `write-story` skill can create one).
 - Write a failing test that reproduces the bug (TDD), then fix it. Make atomic commits with the `.agents/skills/git-commit` skill, following the Engineering Principles in `AGENTS.md`.
 - When done, verify the work with all commands in the Commands section of `AGENTS.md`.
 - Then continue directly with step 4 (Review) without asking the user.
