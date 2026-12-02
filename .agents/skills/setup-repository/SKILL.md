@@ -29,6 +29,8 @@ stash them and stop.
    report the fetch error, change nothing and stop.
 2. Check the branch, so the working tree is the tree the skill commits from:
    - On `chore/setup-repository`: continue.
+   - On `<gh-default>` when `git worktree list` shows `chore/setup-repository` checked out in a worktree: continue there,
+     and run every later step in that worktree.
    - On `<gh-default>` with `HEAD` equal to `origin/<gh-default>`: continue, unless `chore/setup-repository` exists
      locally or on `origin` (`git ls-remote --heads origin chore/setup-repository`). Then stop and tell the user to
      switch to it (fetching it first with

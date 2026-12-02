@@ -1,6 +1,6 @@
 ---
 name: finish-work
-description: 'Finish a Story, spec, bug fix or chore after its implementation is reviewed: clean up history and create the PR, wait for CI, read PR review findings, finalize history (autosquash and rebase on origin/<default-branch>), archive the OpenSpec change for implement-story and implement-spec, and merge. Use when it is time to push, open or update the PR, finalize, archive, or merge.'
+description: 'Finish a Story, spec, bug fix or chore after its implementation is reviewed: clean up history and create the PR, wait for CI, read PR review findings, finalize history (autosquash and rebase on origin/<default-branch>), archive the OpenSpec change for implement-story and implement-spec, and merge. Also holds the Worktree procedure that the workflow skills use to create their branch. Use when it is time to push, open or update the PR, finalize, archive, or merge.'
 ---
 
 # Finish a Story, Spec, Bug Fix or Chore
@@ -184,6 +184,7 @@ the script, run `.agents/skills/finish-work/scripts/check-commits.test.sh`.
    - Otherwise (ahead, diverged, other branch checked out, dirty tree, missing local branch or a failing command) do not
      touch `<default-branch>`: report what you found and ask the user.
    - Never use a merge commit, rebase or reset on `<default-branch>`.
+   - In a worktree, skip this local update: [Clean up](#clean-up) does it from the main checkout.
 2. If GitHub refuses because `<default-branch>` moved since the Archive or Finalize step, run [Finalize history](#finalize-history)
    (this includes the Commands section checks; handle `ci` failures as described there), and tell the user.
 3. Never merge without the user's approval.
@@ -215,9 +216,11 @@ Used by the branch step of every workflow skill, and by Merge.
 After the PR is merged, run these from the main checkout, in this order:
 
 1. The fast-forward step of [Merge](#merge).
-2. `git worktree remove <path>`. If it refuses, ask the user; never use `--force` on your own. It also deletes ignored
-   files such as `.env`: tell the user if any exist.
-3. Delete the local branch. From another checkout `git branch -d` refuses even after a merge, so check instead:
+2. Run `git -C <path> status --ignored --short`. `git worktree remove` deletes ignored files such as `.env`: if any
+   exist, name them and ask the user before removing. Then run `git worktree remove <path>`. If it refuses, ask the
+   user; never use `--force` on your own.
+3. Delete the local branch. `git branch -d` refuses when `HEAD` of the main checkout does not contain the branch (for
+   example when the fast-forward was skipped), so check instead:
    - If `git merge-base --is-ancestor <branch> origin/<default-branch>` succeeds, run `git branch -D <branch>`.
    - Otherwise ask the user and name the commits of the branch that are not on `origin/<default-branch>`.
 

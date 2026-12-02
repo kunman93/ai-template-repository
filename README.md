@@ -10,7 +10,7 @@ A stack-agnostic template for AI-assisted development. It contains the workflow,
   - `write-bug-report`, `fix-bug`: workflow skills for bug reports and bug fixes
   - `do-chore`: a workflow skill for maintenance you explicitly ask for (tooling, config, dependencies, docs, refactoring)
   - `setup-repository`: a workflow skill that applies the project-specific [Setup](#manual-setup) to a repository created from the template: default branch, Commands, `ci` steps, security link, stack skills and the `ci` ruleset. It asks before every change and keeps values that are already set
-  - `finish-work`: has the cleaned-up commits checked mechanically and reviewed, creates the PR, finalizes the history (checking the commits again before each push) and merges. You don't call it directly; `implement-story`, `write-spec`, `implement-spec`, `fix-bug`, `do-chore` and `setup-repository` use it
+  - `finish-work`: has the cleaned-up commits checked mechanically and reviewed, creates the PR, finalizes the history (checking the commits again before each push) and merges. It also holds the Worktree procedure that the workflow skills use to create their branch. You don't call it directly; `implement-story`, `write-spec`, `implement-spec`, `fix-bug`, `do-chore` and `setup-repository` use it
   - `git-commit`: a skill for making atomic commits
 - `.github/agents/reviewer.agent.md`: an independent, read-only code reviewer.
 - `.github/ISSUE_TEMPLATE/`: issue forms for Stories, bug reports and feature requests.
