@@ -38,6 +38,8 @@ Fill in the commands of this repository. While a command is not configured, say 
 ## Git Workflow
 
 All work happens on feature branches. The default branch is read-only: inspect it, but never commit to it, rebase it, or modify it in any way.
+The one exception is the fast-forward-only update of the local default branch after a merge, in the Merge procedure of
+the `finish-work` skill (`git merge --ff-only origin/<default-branch>`).
 
 ### Feature branches
 
