@@ -11,7 +11,7 @@ body:
     id: what-happened
     attributes:
       label: What happened?
-      description: Also tell us, what did you expect to happen?
+      description: What is the actual behavior?
       placeholder: Tell us what you see!
     validations:
       required: true
@@ -26,6 +26,11 @@ body:
         3. See error
     validations:
       required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected
+      description: How should it behave after the fix?
   - type: textarea
     id: proposed-fix
     attributes:
