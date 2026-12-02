@@ -15,7 +15,7 @@ A stack-agnostic template for AI-assisted development. It contains the workflow,
 - `.github/agents/reviewer.agent.md`: an independent, read-only code reviewer.
 - `.github/ISSUE_TEMPLATE/`: issue forms for Stories, bug reports and feature requests.
 - `.github/pull_request_template.md`: the pull request template that the agent fills out when it creates a PR.
-- `.github/workflows/ci.yml`: a CI skeleton with the job `ci`.
+- `.github/workflows/ci.yml`: a CI skeleton whose job `ci` validates OpenSpec specs and changes with the CLI version in `.openspec-version`.
 - `.github/dependabot.yml`: a monthly Dependabot update of the GitHub Actions the workflows use, grouped into one PR. The workflows pin third-party actions to a commit SHA, which Dependabot keeps current.
 - `.github/workflows/update-skills.yml`: weekly skill and OpenSpec updates; it runs only in repositories that set `UPDATE_APP_CLIENT_ID`.
 - `docs/decisions/`: architecture decision records in the [MADR](https://adr.github.io/madr/) format, with the template for new records.
@@ -48,7 +48,7 @@ The steps `setup-repository` applies, for when you do not use it.
    of `.github/workflows/ci.yml` (marked `TODO`). Skills and agents refer to `<default-branch>`, so those two files
    are the only places that name it. Until you do, `ci` does not run on your PR.
 2. Fill in the Commands section of `AGENTS.md` with your install, build, test and lint commands. The workflow skills and the reviewer run them (not in a spec review).
-3. Add your stack's build, test and lint steps to the `ci` job in `.github/workflows/ci.yml`. Keep the job name `ci`.
+3. Replace the placeholder step of the `ci` job in `.github/workflows/ci.yml` with your stack's build, test and lint steps. Keep the job name `ci` and the OpenSpec steps (`openspec validate --all --strict`).
 4. Change the security advisory link in `.github/ISSUE_TEMPLATE/config.yml` to your repository.
 5. Add skills for your stack under `.agents/skills/` if you need them, and reference them from `AGENTS.md`.
 6. Once the PR is merged, require the `ci` check in a branch ruleset on your default branch.
