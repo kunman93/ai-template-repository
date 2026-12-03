@@ -18,4 +18,27 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - run: echo "No checks configured yet. Add this repository's build, test and lint steps here."
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - id: openspec-version
+        run: |
+          if [ ! -f .openspec-version ]; then
+            echo "::error::.openspec-version is missing."
+            exit 1
+          fi
+          version=$(< .openspec-version)
+          if [[ ! "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::.openspec-version must hold a plain x.y.z version."
+            exit 1
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+      - uses: actions/setup-node@v7
+        with:
+          node-version: lts/*
+          package-manager-cache: false
+      - run: npm install --global --ignore-scripts "@fission-ai/openspec@$OPENSPEC_VERSION"
+        env:
+          OPENSPEC_VERSION: ${{ steps.openspec-version.outputs.version }}
+      - run: openspec validate --all --strict
+      - run: echo "No stack checks configured yet. Add this repository's build, test and lint steps here."

@@ -52,15 +52,22 @@ stash them and stop.
 
 Classify each Setup step. A value is a placeholder only if it is the template's value:
 
-| Setup step     | Placeholder                                                      |
-|----------------|------------------------------------------------------------------|
-| Default branch | `main` in `AGENTS.md` and in both `ci.yml` filters               |
-| Commands       | `_not configured_`, per command                                  |
-| `ci` steps     | the single `echo "No checks configured yet. ..."` step           |
-| Security link  | an advisory URL whose `owner/repo` is not the current repository |
-| Ruleset        | no effective `required_status_checks` rule with context `ci`     |
+| Setup step     | Placeholder                                                                  |
+|----------------|------------------------------------------------------------------------------|
+| Default branch | `main` in `AGENTS.md` and in both `ci.yml` filters                           |
+| Commands       | `_not configured_`, per command                                              |
+| `ci` steps     | the template's `ci` steps, with the placeholder `echo` step last (see below) |
+| Security link  | an advisory URL whose `owner/repo` is not the current repository             |
+| Ruleset        | no effective `required_status_checks` rule with context `ci`                 |
 
 - Anything else counts as set.
+- `ci` steps: the template's `ci` job holds these steps and no other, recognized by kind and not by action version:
+  1. `actions/checkout`.
+  2. The step that reads `.openspec-version`.
+  3. `actions/setup-node`.
+  4. The `@fission-ai/openspec` install.
+  5. `openspec validate`.
+  6. `echo "No stack checks configured yet. ..."`, which must be last.
 - Default branch: the Repository section of `AGENTS.md` and both `ci.yml` filters are one value.
 
   | The three places                            | Outcome                                       |
@@ -84,8 +91,8 @@ only after the user confirms it. A declined change stays unchanged and is report
 - **Commands:** propose each unset command only from what a manifest defines or what its tool standardizes. When there
   is no recognized manifest or a command is unclear, ask the user; never invent one. Run each confirmed command once
   and show any failure before writing it.
-- **`ci` steps:** derive them from the confirmed Commands (checkout, toolchain setup, then the commands) and keep the
-  job name `ci`.
+- **`ci` steps:** derive them from the confirmed Commands. Replace only the placeholder step with toolchain setup and
+  the commands, keep the OpenSpec steps, add no second checkout and keep the job name `ci`.
 - **Security link:** propose the advisory URL of the current repository when the link points elsewhere.
 - **Stack skills:** ask which stack skills to add; suggest none of your own. Install each named skill with
   `gh skill install <source> --dir .agents/skills` when given a GitHub source, or copy it from a path the user gives,
