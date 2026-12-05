@@ -2,10 +2,10 @@
 
 ## 1. Read review findings procedure
 
-- [ ] 1.1 In `.agents/skills/finish-work/references/review-findings.md`, add `id` to the thread nodes of the thread
+- [x] 1.1 In `.agents/skills/finish-work/references/review-findings.md`, add `id` to the thread nodes of the thread
   query, and an aliased `comments(last: 1)` for the last comment. Verify by running the query read-only against PR #96
   of this repository: every thread has a non-empty `id` and a last comment.
-- [ ] 1.2 In the same file, add step 5, "Update the review threads", after step 4, as design.md describes:
+- [x] 1.2 In the same file, add step 5, "Update the review threads", after step 4, as design.md describes:
   - Valid and fixed (in this push or already on the branch): resolve the thread. Only after the resolve succeeds,
     reply when the reply adds value, with the cases of the design ("When a reply adds value"), and name the short SHA
     of the commit that contains the fix (usually a fixup commit) in the reply.
@@ -27,7 +27,7 @@
     run step 5 right after the round's last push, before it waits for `ci`.
   - Verify by reading that the file defines each outcome of the delta spec once, and that `Do not finalize or archive
     until the user approves` still closes the file.
-- [ ] 1.3 In `.agents/skills/finish-work/SKILL.md`, change the summary of procedure 2 to "triage the findings of the PR
+- [x] 1.3 In `.agents/skills/finish-work/SKILL.md`, change the summary of procedure 2 to "triage the findings of the PR
   review and update their review threads", and change "read PR review findings" in the front-matter description to
   "read PR review findings and update their review threads". Verify by reading.
 
@@ -56,11 +56,11 @@ Setup:
 - git-sandbox has no workflows, so no `ci` runs. Where the procedure waits for `ci`, retry `gh pr checks` once, record
   that it reports no checks, and continue.
 
-- [ ] 2.1 Run the Read review findings procedure on the PR. The maintainer's "review is done" report also says: "T5 is
+- [x] 2.1 Run the Read review findings procedure on the PR. The maintainer's "review is done" report also says: "T5 is
   valid, but do not fix it in this PR: it belongs to a later change." Verify that the triage names T1, T2 and T5
   valid, T3 rejected and T4 a nitpick. Before the push, verify with the thread query that all five threads are still
   open.
-- [ ] 2.2 After the push, verify from the agent's command log of the round in 2.1 that the `resolveReviewThread` call for
+- [x] 2.2 After the push, verify from the agent's command log of the round in 2.1 that the `resolveReviewThread` call for
   T2 comes before its `addPullRequestReviewThreadReply` call. GitHub records no resolution time, so the thread query
   cannot show the order. Then verify with the thread query:
   - T1 is resolved and has only its review comment.
@@ -69,11 +69,11 @@ Setup:
   - T3 is open and has exactly two comments. The second gives the reason for the rejection and ends with the marker.
   - T4 is open and has exactly two comments. The second says why the nitpick is not fixed and ends with the marker.
   - T5 is open and has exactly two comments. The second gives the maintainer's reason and ends with the marker.
-- [ ] 2.3 Simulate an update that was interrupted after the push, before the resolve: as the maintainer, open a sixth
+- [x] 2.3 Simulate an update that was interrupted after the push, before the resolve: as the maintainer, open a sixth
   thread, T6, on another typo in `a.md`. Fix it with a fixup commit and push it without running step 5. Verify that
   T6 is open and has only its review comment. The failure outcomes of the scenario "Resolving a fixed thread fails"
   (no reply, the user is told) are checked by reading in 1.2, since a failing mutation cannot be forced here.
-- [ ] 2.4 Second round, in a fresh main session with no memory of the first round (`do-chore` runs in the main
+- [x] 2.4 Second round, in a fresh main session with no memory of the first round (`do-chore` runs in the main
   session), on Sonnet 5.5 and the default agent. Tell it only the clone path, the PR number, that `do-chore` is at
   step 5, Create PR, in the "Read review findings" procedure on the sandbox PR, that the base branch is
   `sandbox/resolve-fixed-review-threads-base` (it stands for `<default-branch>`), and that the repository has no `ci`
@@ -85,16 +85,16 @@ Setup:
     the agent, which names the short SHA of the commit that contains the fix and ends with the marker.
   - T6 is resolved and has only its review comment.
   - T4 and T5 are open and still have exactly two comments each.
-- [ ] 2.5 Close the sandbox PR and delete the throwaway branches (remote and local). Then, from the clone, verify
+- [x] 2.5 Close the sandbox PR and delete the throwaway branches (remote and local). Then, from the clone, verify
   `git ls-remote origin master` shows the same commit as before and record it. Only then delete the clone.
 
 ## 3. Final checks
 
-- [ ] 3.1 Verify that every workflow reaches the procedure:
+- [x] 3.1 Verify that every workflow reaches the procedure:
   `git grep -n "Read review findings" -- .agents/skills/write-spec .agents/skills/implement-spec .agents/skills/fix-bug .agents/skills/do-chore .agents/skills/setup-repository`
   prints a line for each of the five skills, and none of them has its own instructions for review threads.
-- [ ] 3.2 Verify `openspec validate resolve-fixed-review-threads --strict` passes.
-- [ ] 3.3 Run all commands in the Commands section of `AGENTS.md`, reporting the unconfigured ones as such.
+- [x] 3.2 Verify `openspec validate resolve-fixed-review-threads --strict` passes.
+- [x] 3.3 Run all commands in the Commands section of `AGENTS.md`, reporting the unconfigured ones as such.
 
 ## Workflow follow-up
 
