@@ -54,7 +54,7 @@
 ## 4. Verification
 
 - [x] 4.1 Run `openspec validate --specs --strict` and `openspec validate choose-worktree-or-checkout --strict`.
-- [ ] 4.2 In `kunman93/git-sandbox`, with this branch's skills copied in, run `do-chore` end to end twice:
+- [x] 4.2 In `kunman93/git-sandbox`, with this branch's skills copied in, run `do-chore` end to end twice:
   - Worktree mode with the main checkout on another branch with uncommitted changes. Check:
     - the preselection and its reason;
     - that the reviewer's report names the worktree branch and its commits;
@@ -62,7 +62,7 @@
     - that the local default branch was fast-forwarded with `git fetch origin <default-branch>:<default-branch>`;
     - that the worktree and the local branch are gone.
   - Current-checkout mode from a clean default branch. Check the preselection and that the Merge behaves as before.
-- [ ] 4.3 In the sandbox:
+- [x] 4.3 In the sandbox:
   - Continue a branch checked out in a worktree from a new session. Check that it asks nothing and works in that
     worktree.
   - Abandon a workflow in a worktree. Check that the worktree is removed, the branch is kept and the delete command
