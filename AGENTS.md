@@ -111,9 +111,8 @@ Language- and framework-specific readings of these principles live in skills tha
 
 Load the matching skill before starting any work, and follow it:
 
-- A Story issue, when the user asks for `implement-story` or for the spec and code in one PR: `implement-story` (`feature/` branch).
 - The spec of a Story, when the user asks for it or for `write-spec`: `write-spec` (`docs/` branch).
-- Any other request to work on a Story: first run `git fetch origin <default-branch>` and
+- Any other request to work on a Story, including one for the spec and the code in one PR: first run `git fetch origin <default-branch>` and
   `git grep -l "^Story: #<n>$" origin/<default-branch> -- 'openspec/changes/*/proposal.md' ':!openspec/changes/archive'`.
   - One match (an unarchived merged spec): `implement-spec` (`feature/` branch) with that change.
   - Several matches: ask the user which change to implement.
