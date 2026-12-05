@@ -69,10 +69,18 @@
     is given.
   - Merge a worktree PR whose local branch has a commit that is not on `origin/<default-branch>`. Check that the agent
     names the commit and asks before deleting the branch.
+  - Start each `setup-repository` run below from this sandbox state: the default branch is already set and `ci.yml`
+    triggers on it; no `chore/setup-repository` branch, worktree, PR or `ci` ruleset exists; and every change the
+    run does not name is declined or already set. Restore it before each run.
   - Run `setup-repository` with a confirmed stack skill and choose a worktree. Check that the skill is installed in
     the worktree and the main checkout is unchanged.
-  - Run `setup-repository`, confirm one command that fails its trial run, choose a worktree and drop it in
-    step 3. Check that the agent
-    asks whether to abandon and, on yes, removes the worktree, keeps the branch and gives the delete command.
-  - Run `setup-repository` with a confirmed ruleset, choose a worktree and merge the Setup PR. Check that the worktree
-    is removed and the ruleset is still created.
+  - Run `setup-repository`, confirm one command that fails its trial run and a ruleset, choose a worktree and drop
+    the command in step 3. Check:
+    - that the agent asks whether to abandon and, on yes, removes the worktree, keeps the branch and gives the
+      delete command;
+    - that no command after the abandon targets the removed worktree path and steps 4 to 6 are skipped;
+    - that the ruleset is still created and step 8 reports from the main checkout.
+  - Repeat that run, answering no. Check that the branch and its worktree are kept, the agent reports where they
+    are, and the ruleset is still created.
+  - Run `setup-repository` with a confirmed stack skill and a confirmed ruleset, choose a worktree and merge the
+    Setup PR. Check that the worktree is removed and the ruleset is still created.
