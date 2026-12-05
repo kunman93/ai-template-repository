@@ -153,4 +153,5 @@ message.
 ## 8. Final report
 
 Runs on Sonnet 5.5. Report every Setup step as done, already set, or not done with the reason, and remind the user
-to describe the project in `README.md`. When nothing changed, only report: no branch, commit or PR.
+to describe the project in `README.md` and that a Story by default goes through `write-spec` and then
+`implement-spec`. When nothing changed, only report: no branch, commit or PR.
