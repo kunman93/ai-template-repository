@@ -2,7 +2,7 @@
 
 ## 1. The use-worktree skill
 
-- [ ] 1.1 Create `.agents/skills/use-worktree/SKILL.md` with front matter (`name: use-worktree` and a description
+- [x] 1.1 Create `.agents/skills/use-worktree/SKILL.md` with front matter (`name: use-worktree` and a description
   that says the workflow skills call it when they create or resume their branch, and that the user can name it to
   abandon a workflow in a worktree). Write the sections Choose, Create, Resume, Work, Clean up and Abandon as
   design.md describes, with `<default-branch>` for the default branch and `<main-checkout>` for the main checkout's
@@ -13,7 +13,7 @@
 
 ## 2. Workflow skills
 
-- [ ] 2.1 In the branch step of `write-spec`, `implement-spec`, `fix-bug` and `do-chore`:
+- [x] 2.1 In the branch step of `write-spec`, `implement-spec`, `fix-bug` and `do-chore`:
   - Start with: when the user asks to continue the workflow on its existing branch, run Resume of `use-worktree`
     (a link to `../use-worktree/SKILL.md`) instead of the rest of the step. In `write-spec`, find the branch by the
     `Story: #<n>` line of the `proposal.md` that a local `docs/*-spec` branch adds, as design.md describes.
@@ -22,7 +22,7 @@
   - Keep each skill's existing checks for a new branch, then create the branch with Choose and Create of
     `use-worktree`.
   - Verify that none of them repeats the procedure.
-- [ ] 2.2 In `setup-repository` step 1, before the uncommitted-changes check: when `git worktree list` shows
+- [x] 2.2 In `setup-repository` step 1, before the uncommitted-changes check: when `git worktree list` shows
   `chore/setup-repository` in a worktree other than the main checkout, continue in that worktree whatever the state of
   the main checkout, and run the uncommitted-changes check, the reads and every later step up to the Merge there. In step 2, record
   each confirmed change, write nothing and run no command (including `gh skill install` and the trial run of a
@@ -31,15 +31,15 @@
   confirmed, let only a failed command or skill install be dropped (never the default-branch change), and
   commit. When nothing is left to commit, ask whether to abandon, as design.md describes. Say that steps 7 and 8 run from the main checkout once Merge has removed the worktree. Verify by reading
   the scenarios of the `repository-setup` delta spec against steps 1 to 3.
-- [ ] 2.3 In `.agents/skills/finish-work/references/merge.md` step 1: when the work ran in a worktree, run
+- [x] 2.3 In `.agents/skills/finish-work/references/merge.md` step 1: when the work ran in a worktree, run
   `gh pr merge` and `git fetch --prune` from the worktree, then skip the local update and run Clean up of
   `use-worktree`. Verify that the current-checkout path of step 1 is unchanged.
 
 ## 3. Reviewer, AGENTS.md and README.md
 
-- [ ] 3.1 In `.github/agents/reviewer.agent.md`, add a rule: when the caller names a worktree, run every command
+- [x] 3.1 In `.github/agents/reviewer.agent.md`, add a rule: when the caller names a worktree, run every command
   (`cd <path> &&` or `git -C <path>`) and read every file in it. Verify that the allowed-commands rule still holds.
-- [ ] 3.2 In `AGENTS.md`:
+- [x] 3.2 In `AGENTS.md`:
   - Implementation Workflow: every workflow creates or resumes its branch with `use-worktree`.
   - Working Style: choosing a worktree is the permission to create, edit and remove it outside the repository.
   - Implementation Workflow, OpenSpec sync: replace "the one exception to the rule above" so that it no longer claims
@@ -48,12 +48,12 @@
     Clean up of `use-worktree`. In "Delete a feature branch only after its PR has been merged", point to the Clean up
     of `use-worktree` next to the Merge procedure of `finish-work`.
   - Verify that `AGENTS.md` names `main` as a branch only as the default branch value of the Repository section.
-- [ ] 3.3 In `README.md`, list `use-worktree` under `.agents/skills/` with a one-line description that says a workflow
+- [x] 3.3 In `README.md`, list `use-worktree` under `.agents/skills/` with a one-line description that says a workflow
   can run in a sibling directory of the checkout.
 
 ## 4. Verification
 
-- [ ] 4.1 Run `openspec validate --specs --strict` and `openspec validate choose-worktree-or-checkout --strict`.
+- [x] 4.1 Run `openspec validate --specs --strict` and `openspec validate choose-worktree-or-checkout --strict`.
 - [ ] 4.2 In `kunman93/git-sandbox`, with this branch's skills copied in, run `do-chore` end to end twice:
   - Worktree mode with the main checkout on another branch with uncommitted changes. Check:
     - the preselection and its reason;
