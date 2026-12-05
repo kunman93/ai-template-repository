@@ -52,7 +52,10 @@ Runs on Opus 5.5.
 Runs on Opus 5.5.
 
 - Have the custom `reviewer` subagent ([.github/agents/reviewer.agent.md](../../../.github/agents/reviewer.agent.md)) do a spec review of the docs branch against `origin/<default-branch>` and the Story. Name the Story number in its prompt. Run it as the custom `reviewer` subagent, not as a general-purpose or code-review agent.
-- If there is any CRITICAL or MAJOR finding (verdict REQUEST CHANGES), return to step 4 (Plan), fix the findings by revising the proposal with the `openspec-update-change` skill, commit the revision with the trailer `Refs: #<story>` (once the PR exists, as a fixup or new atomic commit as step 6 says), and run the review again. Repeat until the verdict is APPROVE.
+- If there is any CRITICAL or MAJOR finding (verdict REQUEST CHANGES) and no finding shows the Story itself to be wrong, return to step 4 (Plan), fix the findings by revising the proposal with the `openspec-update-change` skill, commit the revision with the trailer `Refs: #<story>` (once the PR exists, as a fixup or new atomic commit as step 6 says), and run the review again. Repeat until the verdict is APPROVE.
+- If a finding shows the Story itself is wrong, stop revising. Tell the user whether you think the Story is incomplete (its goal and every existing acceptance criterion hold, and criteria are only added or sharpened) or changed (anything else), with a one-sentence reason. If you are unsure, propose changed. Wait for the user's decision, ask the user to correct the Story issue and wait until they confirm. Then:
+  - Incomplete: revise the change with the `openspec-update-change` skill, commit the revision as above, and run the review again.
+  - Changed: ask the user what to do with the docs branch, its PR if one exists, and the change, and wait for their decision. Then restart at step 1 under a new, unused change name. Do not delete branches or open PRs for the old docs branch yourself.
 - Once the reviewer approves, continue with step 6 (Approve plan).
 
 ## 6. Approve plan
