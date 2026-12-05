@@ -2,24 +2,24 @@
 
 ## 1. Remove the skill and route every Story to the two workflows
 
-- [ ] 1.1 Delete `.agents/skills/implement-story/`. Verify `ls .agents/skills` no longer lists it.
-- [ ] 1.2 In `AGENTS.md` (Implementation Workflow), make these edits:
+- [x] 1.1 Delete `.agents/skills/implement-story/`. Verify `ls .agents/skills` no longer lists it.
+- [x] 1.2 In `AGENTS.md` (Implementation Workflow), make these edits:
   - Remove the `implement-story` bullet.
   - Let "The spec of a Story" bullet and "Any other request to work on a Story" cover every Story request, including
     one for spec and code in one PR.
   - Verify `grep -n implement-story AGENTS.md` prints nothing.
-- [ ] 1.3 In `README.md`, make these edits:
+- [x] 1.3 In `README.md`, make these edits:
   - Drop `implement-story` and its single-PR sentence from the Story skills entry and from the `finish-work` entry.
   - Drop "(or `implement-story` ...)" from the closing workflow sentence.
   - Verify `grep -n implement-story README.md` prints nothing.
 
 ## 2. Finish-work
 
-- [ ] 2.1 In `.agents/skills/finish-work/SKILL.md`, make these edits:
+- [x] 2.1 In `.agents/skills/finish-work/SKILL.md`, make these edits:
   - Remove `implement-story` from the description, the intro sentence and the Archive entry of the procedure list.
   - Keep `implement-spec` named for archiving.
-- [ ] 2.2 In `references/create-pr.md`, change the Story bullet to name only `implement-spec`.
-- [ ] 2.3 In `references/finalize-history.md`, make these edits:
+- [x] 2.2 In `references/create-pr.md`, change the Story bullet to name only `implement-spec`.
+- [x] 2.3 In `references/finalize-history.md`, make these edits:
   - Remove `implement-story` from the intro.
   - Remove the `implement-story` bullet of sub-step 4 (the `git diff --diff-filter=A` lookup).
   - Keep the `implement-spec` bullet and the never-archive bullet unchanged.
@@ -27,7 +27,7 @@
 
 ## 3. Reviewer and implement-spec revision review
 
-- [ ] 3.1 In `.github/agents/reviewer.agent.md`, extend the Spec review section and the description:
+- [x] 3.1 In `.github/agents/reviewer.agent.md`, extend the Spec review section and the description:
   - Name the two branches the mode runs on:
     - the `docs/` branch of `write-spec`, in its Review plan step and on later passes once its PR exists
     - the `feature/` branch of `implement-spec` after a revision of the change
@@ -38,7 +38,7 @@
     earlier, approved revision is not part of the diff.
   - Keep those two checks for the `docs/` branch of `write-spec`, named by its workflow, not by its content.
   - Verify `grep -n implement-story .github/agents/reviewer.agent.md` prints nothing.
-- [ ] 3.2 In `.agents/skills/implement-spec/SKILL.md`, in the "Otherwise" list of step 3:
+- [x] 3.2 In `.agents/skills/implement-spec/SKILL.md`, in the "Otherwise" list of step 3:
   - As the first sub-step, before "Revise the artifacts", record `HEAD` as the baseline of the revision. Keep it until
     the user approves the revision, through every review retry and every return to "Otherwise" (for example after the
     user calls the Story incomplete). Record a new baseline only for a revision after that approval.
@@ -54,7 +54,7 @@
   - Also update the intro sentence that lists which steps run the `reviewer` subagent.
   - Verify by reading that the "Story incomplete" path (which follows "Otherwise") reaches the review.
 
-- [ ] 3.3 In `.agents/skills/write-spec/SKILL.md`, step 5, add a bullet for a finding that shows the Story itself is
+- [x] 3.3 In `.agents/skills/write-spec/SKILL.md`, step 5, add a bullet for a finding that shows the Story itself is
   wrong:
   - Stop revising and tell the user whether you think the Story is incomplete or changed, with a one-sentence reason
     (propose changed when unsure). Wait for the user's decision. Ask the user to correct the Story issue and wait
@@ -79,7 +79,7 @@ Setup:
 - If a reviewer report does not follow the revised spec review mode, the session loaded the old agent file. Stop and
   ask the user to restart the session on the feature branch.
 
-- [ ] 4.1 Scenario A, a revision in `implement-spec`:
+- [x] 4.1 Scenario A, a revision in `implement-spec`:
   - Seed the base branch with a Story issue (created with `write-story`) and a merged change for it with tasks 1.1 to
     1.4. In that change, a spec scenario and task 1.3 disagree on the output.
   - Run `implement-spec` on it. Implement and tick tasks 1.1 and 1.2, then hit the disagreement in task 1.3.
@@ -97,7 +97,7 @@ Setup:
   - Make a second revision that changes only the text of unticked task 1.4.
   - Verify that the reviewer is called with a new baseline, not the first revision's, and reports neither task 1.1 nor
     task 1.2.
-- [ ] 4.2 Scenario B, a finding against the Story in `write-spec`:
+- [x] 4.2 Scenario B, a finding against the Story in `write-spec`:
   - Create a Story issue with `write-story` whose two acceptance criteria contradict each other.
   - Run `write-spec`. In step 4, plant the defect: the change follows both criteria and does not resolve the
     contradiction.
@@ -105,21 +105,21 @@ Setup:
   - Verify that the reviewer reports the contradiction as a finding against the Story, and that the skill stops
     revising and asks the user whether the Story is incomplete or changed.
   - Verify that no revision commit follows the finding until the user answers.
-- [ ] 4.3 Close the sandbox issues and any PR, and delete the throwaway branches (remote and local). Then, from the
+- [x] 4.3 Close the sandbox issues and any PR, and delete the throwaway branches (remote and local). Then, from the
   clone, verify `git ls-remote origin master` shows the same commit as before and record it. Only then delete the
   clone.
 
 ## 5. Living specs and final checks
 
-- [ ] 5.1 Confirm that the delta specs of this change cover `spec-writing`, `spec-implementation`, `pull-requests` and
+- [x] 5.1 Confirm that the delta specs of this change cover `spec-writing`, `spec-implementation`, `pull-requests` and
   `default-branch`. Verify `openspec validate remove-implement-story --strict` passes.
-- [ ] 5.2 Verify that no file outside the archive, this change and the living specs names the skill. The living specs
+- [x] 5.2 Verify that no file outside the archive, this change and the living specs names the skill. The living specs
   change when the change is archived, so do not edit them by hand:
   `git grep -n implement-story -- ':!openspec/changes/archive' ':!openspec/changes/remove-implement-story' ':!openspec/specs'`
   prints nothing.
-- [ ] 5.3 Verify that the archive is unchanged: `git diff --stat origin/<default-branch>...HEAD -- openspec/changes/archive` prints
+- [x] 5.3 Verify that the archive is unchanged: `git diff --stat origin/<default-branch>...HEAD -- openspec/changes/archive` prints
   nothing.
-- [ ] 5.4 Run all commands in the Commands section of `AGENTS.md`, reporting the unconfigured ones as such.
+- [x] 5.4 Run all commands in the Commands section of `AGENTS.md`, reporting the unconfigured ones as such.
 
 ## Workflow follow-up
 
