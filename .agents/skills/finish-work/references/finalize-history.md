@@ -1,7 +1,7 @@
 # Finalize history
 
-Squashes the fixups and rebases the branch on `origin/<default-branch>`. Sub-step 4 archives only for `implement-story` and
-`implement-spec`, so those workflows archive here, while `write-spec`, bug fixes, chores and any repeat run find nothing
+Squashes the fixups and rebases the branch on `origin/<default-branch>`. Sub-step 4 archives only for `implement-spec`,
+so that workflow archives here, while `write-spec`, bug fixes, chores and any repeat run find nothing
 to archive.
 
 1. Create a backup: `git branch -f backup/<branch>` (`-f` so a stale backup never blocks).
@@ -31,10 +31,6 @@ to archive.
      `openspec/changes/archive/<date>-<change-name>/` (`<date>` is `YYYY-MM-DD`) exists on the branch: an earlier run
      archived it. If neither exists
      (for example, the change was removed on `<default-branch>`), tell the user and archive nothing.
-   - `implement-story`: check for an unarchived change the branch adds:
-     `git diff --name-only --diff-filter=A origin/<default-branch>...HEAD -- openspec/changes ':!openspec/changes/archive'`.
-     If it lists files, archive the change they belong to. If it lists nothing during the Archive step, tell the user that
-     no unarchived change was found on the branch.
    - `write-spec`, `fix-bug`, `do-chore` and `setup-repository`: never archive. Skip the archive, but still run the validation below.
 
    Archive with the `openspec-archive-change` skill on the feature branch and commit.
