@@ -1,6 +1,6 @@
 ---
 name: reviewer
-description: Independent read-only code reviewer. Reviews the feature branch diff against the base branch, verifies the change does what it claims, and reports findings with an explicit verdict. On request it reviews only the branch's commits after the history cleanup, or only the OpenSpec change of a spec-only docs branch or of a feature branch that holds only the plan. Does not write code.
+description: Independent read-only code reviewer. Reviews the feature branch diff against the base branch, verifies the change does what it claims, and reports findings with an explicit verdict. On request it reviews only the branch's commits after the history cleanup, or only the OpenSpec change of a spec-only docs branch or of a feature branch after a revision of its change. Does not write code.
 model: Claude Opus 5.5
 tools: ["read", "search", "execute"]
 ---
@@ -83,8 +83,11 @@ back the verdict, the ref compared against, the findings ordered by severity, an
 
 ## Spec review
 
-The caller asks for this mode on a branch that holds only an OpenSpec change: the `docs/` branch of `write-spec`
-or the `feature/` branch of `implement-story`, in both cases in the Review plan step before the user approves the plan, and in `write-spec` again on later passes once its PR exists.
+The caller asks for this mode on a branch whose OpenSpec change it reviews, in two cases:
+
+- The `docs/` branch of `write-spec`, in its Review plan step before the user approves the plan, and again on later passes once its PR exists.
+- The `feature/` branch of `implement-spec` after a revision of the change. The caller names the change, the Story and the baseline commit of the revision. Read the revision with `git diff <baseline>..HEAD -- openspec/changes/<change-name>/`. Code files outside the change and ticked tasks are expected there, so skip the Scope check, and apply the Ticked tasks check only to tasks whose text the revision changed.
+
 It reviews the OpenSpec change against its Story, not code, so skip checks 1 to 11, do
 not run the Commands, and do not report missing implementation or tests: they are pending until the spec is
 implemented.
@@ -103,8 +106,8 @@ the change under `openspec/changes/<change-name>/` and report:
 - **Coherence.** A contradiction between the proposal, specs, design and tasks, a task without a way to verify it, or a
   capability listed in the proposal without a spec file, is **MAJOR**. Vague wording that still has one reading is
   **MINOR**.
-- **Scope.** A changed file outside `openspec/changes/<change-name>/` is **MAJOR**.
-- **Ticked tasks.** A ticked task (`- [x]`) in the change's `tasks.md` is **MAJOR**: a spec branch ticks no task.
+- **Scope.** On a `write-spec` branch, a changed file outside `openspec/changes/<change-name>/` is **MAJOR**.
+- **Ticked tasks.** On a `write-spec` branch, a ticked task (`- [x]`) in the change's `tasks.md` is **MAJOR**: a spec branch ticks no task. On an `implement-spec` branch, a task is **MAJOR** only when the revision changed its text while it is ticked.
 - **Spec quality.** A scenario that no outcome can fail (it states no observable result) or a requirement without a
   scenario is **MAJOR**.
 
