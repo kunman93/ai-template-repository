@@ -20,8 +20,13 @@ The whole workflow runs on Sonnet 5.5 in the main session. Step 5 runs the `revi
 
 ## 1. Gather
 
-Runs on Sonnet 5.5. Read only; change nothing. If `git status` shows uncommitted changes, tell the user to commit or
-stash them and stop.
+Runs on Sonnet 5.5. Read only; change nothing.
+
+- When `git worktree list` shows `chore/setup-repository` checked out in a worktree other than the main checkout,
+  continue in that worktree whatever the branch, position or uncommitted changes of the main checkout. Run the
+  uncommitted-changes check below, the reads and every later step up to the Merge there, following
+  [Work](../use-worktree/SKILL.md#work) of `use-worktree`. Check 2 counts it as "On `chore/setup-repository`".
+- If `git status` shows uncommitted changes, tell the user to commit or stash them and stop.
 
 1. `gh repo view --json nameWithOwner,defaultBranchRef,viewerPermission`: the default branch (called `<gh-default>`
    here), the repository and the user's permission. Then `git fetch origin +refs/heads/<gh-default>:refs/remotes/origin/<gh-default>` (the
@@ -81,20 +86,21 @@ marked "to change", "already set", "not done" or "cannot do", with the reason.
 
 ## 2. Decide the changes
 
-Runs on Sonnet 5.5. Ask about each change one at a time, showing the current and the proposed value. Apply a change
-only after the user confirms it. A declined change stays unchanged and is reported as not done.
+Runs on Sonnet 5.5. Ask about each change one at a time, showing the current and the proposed value. Record each
+confirmed change; write nothing and run no command here (including `gh skill install` and the trial run of a command),
+because step 3 applies them after it has created the branch. A declined change stays unchanged and is reported as not done.
 
 - **Default branch:** propose `<gh-default>` for the Repository section of `AGENTS.md` and both `ci.yml` filters as one
   change, confirmed or declined as a whole, and remove the `TODO` comments on the filters. When this step ends not
   done (the places disagree or the user declined), stop before any other Setup step and go to step 8: report every
   other step as not done because the default branch is unsettled.
 - **Commands:** propose each unset command only from what a manifest defines or what its tool standardizes. When there
-  is no recognized manifest or a command is unclear, ask the user; never invent one. Run each confirmed command once
-  and show any failure before writing it.
+  is no recognized manifest or a command is unclear, ask the user; never invent one. Step 3 runs each confirmed
+  command once and shows any failure before writing it.
 - **`ci` steps:** derive them from the confirmed Commands. Replace only the placeholder step with toolchain setup and
   the commands, keep the OpenSpec steps, add no second checkout and keep the job name `ci`.
 - **Security link:** propose the advisory URL of the current repository when the link points elsewhere.
-- **Stack skills:** ask which stack skills to add; suggest none of your own. Install each named skill with
+- **Stack skills:** ask which stack skills to add; suggest none of your own. Step 3 installs each named skill with
   `gh skill install <source> --dir .agents/skills` when given a GitHub source, or copy it from a path the user gives,
   and reference it in `AGENTS.md` next to the sentence about stack skills in Engineering Principles, or at the end of
   the file's list of skills or instructions when it has no such sentence. Never change or reference a skill that is
@@ -113,8 +119,19 @@ Runs on Sonnet 5.5. Skip this step when no file change was confirmed.
 
 - Never commit on the default branch; it is read-only.
 - On `chore/setup-repository`, commit there. On `<gh-default>`, create `chore/setup-repository` from
-  `origin/<gh-default>`.
-- Make the confirmed changes and commit them with the `.agents/skills/git-commit` skill, one logical change per commit.
+  `origin/<gh-default>` with [Choose](../use-worktree/SKILL.md#choose) and [Create](../use-worktree/SKILL.md#create)
+  of `use-worktree`. This is the only place that asks where to run, so a run with nothing to change asks nothing.
+- In the checkout where `chore/setup-repository` is, run each confirmed command once and show any failure before writing it, install the
+  confirmed stack skills, and apply every confirmed change. Derive the `ci` steps only from the commands still
+  confirmed after the trial run. Only a failed command or skill install is dropped, never the default-branch change.
+- Commit with the `.agents/skills/git-commit` skill, one logical change per commit.
+- When this run created `chore/setup-repository`, the user dropped changes and nothing is left to commit, ask whether to abandon the branch. Delete nothing on
+  your own.
+  - Yes: in a worktree, run [Abandon](../use-worktree/SKILL.md#abandon) (remove the worktree, keep the branch, give the
+    delete command). In the current checkout, switch back to `<gh-default>`, keep the branch and give the delete
+    command. If git refuses because of files a command created, report them and ask.
+  - No: keep the branch and its checkout, and report where they are.
+  - Either way, skip the rest of step 3 and steps 4 to 6 (no PR exists) and continue at step 7 from the main checkout, which still creates a confirmed ruleset because it does not depend on the branch.
 - Check that `ci.yml` is still valid YAML with a job named `ci`.
 
 ## 4. Check for a PR
@@ -141,7 +158,7 @@ Runs on Sonnet 5.5.
 
 ## 7. Ruleset
 
-Runs on Sonnet 5.5, after the merge of step 6, or right away when there was no PR, so a `ci` that does not run yet on
+Runs on Sonnet 5.5 from the main checkout (the Clean up of `use-worktree` has removed the worktree after the merge), after the merge of step 6, or right away when there was no PR, so a `ci` that does not run yet on
 `<gh-default>` cannot block the Setup PR. Skip it unless the user confirmed it in step 2. If the PR is not merged,
 report the step as not done for that reason (a reason found in step 1 or 2 is reported as well).
 
@@ -152,6 +169,6 @@ message.
 
 ## 8. Final report
 
-Runs on Sonnet 5.5. Report every Setup step as done, already set, or not done with the reason, and remind the user
+Runs on Sonnet 5.5 from the main checkout. Report every Setup step as done, already set, or not done with the reason, and remind the user
 to describe the project in `README.md` and that a Story by default goes through `write-spec` and then
 `implement-spec`. When nothing changed, only report: no branch, commit or PR.
