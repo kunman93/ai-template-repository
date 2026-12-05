@@ -7,7 +7,7 @@ description: 'Implement a spec (an OpenSpec change already merged into the defau
 
 Runs on a `feature/<change-name>` branch. It implements an OpenSpec change that `write-spec` merged into the default branch, and its PR closes the Story. To write the spec first, use the `write-spec` skill (`.agents/skills/write-spec`).
 
-The whole workflow runs on Sonnet 5.5 in the main session, except a revision of the change in step 3, which runs on Opus 5.5. Step 4 runs the `reviewer` subagent, which is pinned to Opus 5.5 in its agent file. The user names the change or its Story number and moves the Story's card on the project board.
+The whole workflow runs on Sonnet 5.5 in the main session, except a revision of the change in step 3, which runs on Opus 5.5. Steps 3 (the review of a revision) and 4 run the `reviewer` subagent, which is pinned to Opus 5.5 in its agent file. The user names the change or its Story number and moves the Story's card on the project board.
 
 ## 0. Check workflow setup
 
@@ -50,10 +50,14 @@ Runs on Sonnet 5.5 in the main session.
       1. Ask the user what to do with the merged change, this branch and the work already committed, and wait for their decision. Recommend removing the obsolete change from the default branch with `do-chore`, so it cannot be implemented later. Do not delete branches or open PRs yourself.
       2. Tell the user to write the new spec with `write-spec` under a new, unused change name. Resume this workflow only for a change merged by it.
   - Otherwise:
-    1. Revise the artifacts with the `openspec-update-change` skill. It runs on Opus 5.5, so the model check applies.
-    2. Commit the revised artifacts.
-    3. Ask the user to review the revision and wait for their explicit approval in the conversation.
-    4. Switch back to Sonnet 5.5 (the model check applies) and resume with the updated tasks.
+    1. Record `HEAD` as the baseline of the revision, unless one is already recorded. Keep it until the user approves the revision, through every review retry and every return here (for example after the user calls the Story incomplete). Record a new baseline only for a revision after that approval.
+    2. Revise the artifacts with the `openspec-update-change` skill. It runs on Opus 5.5, so the model check applies.
+    3. Commit the revised artifacts.
+    4. Have the custom `reviewer` subagent do a spec review of the revision. Name the change, the Story and the baseline in its prompt.
+       - A finding that shows the Story itself is wrong takes precedence over every other finding: go to the "If the Story itself is wrong" branch above and do not revise.
+       - On any other CRITICAL or MAJOR finding, return to sub-step 2, then commit and review again until the verdict is APPROVE.
+    5. After the reviewer's APPROVE, ask the user to review the revision, naming the remaining MINOR findings, and wait for their explicit approval in the conversation. Ask only after APPROVE, not after each review retry. If the user asks for changes, return to sub-step 2 and keep the baseline.
+    6. Switch back to Sonnet 5.5 (the model check applies) and resume with the updated tasks.
 - When done, verify the work with all commands in the Commands section of `AGENTS.md`.
 - Then continue directly with step 4 (Review) without asking the user.
 
