@@ -1,6 +1,6 @@
 ---
 name: finish-work
-description: 'Finish a Story, spec, bug fix or chore after its implementation is reviewed: clean up history and create the PR, wait for CI, read PR review findings, finalize history (autosquash and rebase on origin/<default-branch>), archive the OpenSpec change for implement-spec, and merge. Use when it is time to push, open or update the PR, finalize, archive, or merge.'
+description: 'Finish a Story, spec, bug fix or chore after its implementation is reviewed: clean up history and create the PR, wait for CI, read PR review findings and update their review threads, finalize history (autosquash and rebase on origin/<default-branch>), archive the OpenSpec change for implement-spec, and merge. Use when it is time to push, open or update the PR, finalize, archive, or merge.'
 ---
 
 # Finish a Story, Spec, Bug Fix or Chore
@@ -12,7 +12,7 @@ Procedures for the Create PR, Archive (`implement-spec`) or Finalize (`write-spe
 Read only the file of the step you are on:
 
 1. [Create PR](references/create-pr.md): clean up the history, push, create the PR and wait for `ci`.
-2. [Read review findings](references/review-findings.md): triage the findings of the PR review. It also needs
+2. [Read review findings](references/review-findings.md): triage the findings of the PR review and update their review threads. It also needs
    the [After the first push](references/create-pr.md#after-the-first-push) and
    [Wait for CI](references/create-pr.md#wait-for-ci) sections of Create PR.
 3. [Archive](#archive) (`implement-spec`) or [Finalize history](references/finalize-history.md)

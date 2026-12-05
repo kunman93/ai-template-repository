@@ -2,10 +2,10 @@
 
 ## 1. Read review findings procedure
 
-- [ ] 1.1 In `.agents/skills/finish-work/references/review-findings.md`, add `id` to the thread nodes of the thread
+- [x] 1.1 In `.agents/skills/finish-work/references/review-findings.md`, add `id` to the thread nodes of the thread
   query, and an aliased `comments(last: 1)` for the last comment. Verify by running the query read-only against PR #96
   of this repository: every thread has a non-empty `id` and a last comment.
-- [ ] 1.2 In the same file, add step 5, "Update the review threads", after step 4, as design.md describes:
+- [x] 1.2 In the same file, add step 5, "Update the review threads", after step 4, as design.md describes:
   - Valid and fixed (in this push or already on the branch): resolve the thread. Only after the resolve succeeds,
     reply when the reply adds value, with the cases of the design ("When a reply adds value"), and name the short SHA
     of the commit that contains the fix (usually a fixup commit) in the reply.
@@ -27,7 +27,7 @@
     run step 5 right after the round's last push, before it waits for `ci`.
   - Verify by reading that the file defines each outcome of the delta spec once, and that `Do not finalize or archive
     until the user approves` still closes the file.
-- [ ] 1.3 In `.agents/skills/finish-work/SKILL.md`, change the summary of procedure 2 to "triage the findings of the PR
+- [x] 1.3 In `.agents/skills/finish-work/SKILL.md`, change the summary of procedure 2 to "triage the findings of the PR
   review and update their review threads", and change "read PR review findings" in the front-matter description to
   "read PR review findings and update their review threads". Verify by reading.
 
@@ -90,10 +90,10 @@ Setup:
 
 ## 3. Final checks
 
-- [ ] 3.1 Verify that every workflow reaches the procedure:
+- [x] 3.1 Verify that every workflow reaches the procedure:
   `git grep -n "Read review findings" -- .agents/skills/write-spec .agents/skills/implement-spec .agents/skills/fix-bug .agents/skills/do-chore .agents/skills/setup-repository`
   prints a line for each of the five skills, and none of them has its own instructions for review threads.
-- [ ] 3.2 Verify `openspec validate resolve-fixed-review-threads --strict` passes.
+- [x] 3.2 Verify `openspec validate resolve-fixed-review-threads --strict` passes.
 - [ ] 3.3 Run all commands in the Commands section of `AGENTS.md`, reporting the unconfigured ones as such.
 
 ## Workflow follow-up
