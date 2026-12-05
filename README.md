@@ -16,7 +16,7 @@ A stack-agnostic template for AI-assisted development. It contains the workflow,
 - `.github/ISSUE_TEMPLATE/`: issue forms for Stories, bug reports and feature requests.
 - `.github/pull_request_template.md`: the pull request template that the agent fills out when it creates a PR.
 - `.github/workflows/ci.yml`: a CI skeleton whose job `ci` validates OpenSpec specs and changes with the CLI version in `.openspec-version`.
-- `.github/dependabot.yml`: a monthly Dependabot update of the GitHub Actions the workflows use, grouped into one PR. The workflows pin third-party actions to a commit SHA, which Dependabot keeps current.
+- `.github/renovate.json`: a monthly Renovate update of the GitHub Actions the workflows use, grouped into one PR. The workflows pin third-party actions to a commit SHA, which Renovate keeps current. It needs the [Renovate GitHub App](https://github.com/apps/renovate) installed on the repository.
 - `.github/workflows/update-skills.yml`: weekly skill and OpenSpec updates; it runs only in repositories that set `UPDATE_APP_CLIENT_ID`.
 - `docs/decisions/`: architecture decision records in the [MADR](https://adr.github.io/madr/) format, with the template for new records.
 - `openspec/` and `.agents/skills/openspec-*`: [OpenSpec](https://github.com/Fission-AI/OpenSpec) setup for spec-driven changes.

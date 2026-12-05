@@ -217,7 +217,7 @@ steps SHALL replace only the placeholder step and SHALL NOT add a second checkou
 - **THEN** the skill reports the `ci` steps as to change and proposes steps that replace only the placeholder step
 
 #### Scenario: Template actions bumped
-- **WHEN** Dependabot raised the template's `actions/checkout` and `actions/setup-node` to a new major version
+- **WHEN** the template's `actions/checkout` and `actions/setup-node` were raised to a new major version
 - **THEN** the skill still reports the `ci` steps as to change
 
 #### Scenario: Placeholder not last
