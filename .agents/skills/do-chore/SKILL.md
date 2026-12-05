@@ -20,8 +20,9 @@ The whole workflow runs on Sonnet 5.5 in the main session. Step 4 runs the `revi
 
 Runs on Sonnet 5.5.
 
+- When the user asks to continue the workflow on its existing branch, run [Resume](../use-worktree/SKILL.md#resume) of `use-worktree` instead of the rest of this step.
 - Fetch `<default-branch>` from origin.
-- Create a branch `chore/<branch-name>` based on `origin/<default-branch>`.
+- Create a branch `chore/<branch-name>` based on `origin/<default-branch>`, with [Choose](../use-worktree/SKILL.md#choose) and [Create](../use-worktree/SKILL.md#create) of `use-worktree`.
 
 ## 2. Verify clean state
 

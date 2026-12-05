@@ -21,13 +21,14 @@ The main session runs on Sonnet 5.5, except steps 3, 4 and 5, which always run o
 
 Runs on Sonnet 5.5.
 
+- When the user asks to continue the workflow on its existing branch, run [Resume](../use-worktree/SKILL.md#resume) of `use-worktree` instead of the rest of this step. Find the branch among the local `docs/*-spec` branches whose proposal has the line `Story: #<n>`; check only the proposals the branch adds (`git diff --name-only origin/<default-branch>...<branch> -- 'openspec/changes/*/proposal.md'`), because every branch also contains the merged ones. Ask the user when there is none or more than one. Do not derive the change name again.
 - Fetch `<default-branch>` from origin.
 - Read the Story and derive a kebab-case change name from its title. Tell the user the name.
 - If any of these exists, ask the user for another name and create no branch until you have one:
   - `openspec/changes/<change-name>/` on `origin/<default-branch>`.
   - The branch `docs/<change-name>-spec` locally (`git show-ref --verify refs/heads/docs/<change-name>-spec`).
   - The branch `docs/<change-name>-spec` on origin (`git ls-remote --exit-code --heads origin docs/<change-name>-spec`).
-- Create a branch `docs/<change-name>-spec` based on `origin/<default-branch>`.
+- Create a branch `docs/<change-name>-spec` based on `origin/<default-branch>`, with [Choose](../use-worktree/SKILL.md#choose) and [Create](../use-worktree/SKILL.md#create) of `use-worktree`.
 
 ## 2. Verify clean state
 
@@ -55,7 +56,7 @@ Runs on Opus 5.5.
 - If there is any CRITICAL or MAJOR finding (verdict REQUEST CHANGES) and no finding shows the Story itself to be wrong, return to step 4 (Plan), fix the findings by revising the proposal with the `openspec-update-change` skill, commit the revision with the trailer `Refs: #<story>` (once the PR exists, as a fixup or new atomic commit as step 6 says), and run the review again. Repeat until the verdict is APPROVE.
 - If a finding shows the Story itself is wrong, stop revising. Tell the user whether you think the Story is incomplete (its goal and every existing acceptance criterion hold, and criteria are only added or sharpened) or changed (anything else), with a one-sentence reason. If you are unsure, propose changed. Wait for the user's decision, ask the user to correct the Story issue and wait until they confirm. Then:
   - Incomplete: revise the change with the `openspec-update-change` skill, commit the revision as above, and run the review again.
-  - Changed: ask the user what to do with the docs branch, its PR if one exists, and the change, and wait for their decision. Then restart at step 1 under a new, unused change name. Do not delete branches or open PRs for the old docs branch yourself.
+  - Changed: ask the user what to do with the docs branch, its PR if one exists, and the change, and wait for their decision. Then restart at step 1 under a new, unused change name; creating that branch runs Choose again. Name the old worktree next to the old branch when you ask. Do not delete branches or open PRs for the old docs branch yourself.
 - Once the reviewer approves, continue with step 6 (Approve plan).
 
 ## 6. Approve plan
