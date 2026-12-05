@@ -61,5 +61,7 @@ None.
   - `.agents/skills/implement-spec/SKILL.md` and `.agents/skills/write-spec/SKILL.md`
   - `.agents/skills/finish-work/SKILL.md`, `references/create-pr.md` and `references/finalize-history.md`
 - Specs: `spec-writing`, `spec-implementation`, `pull-requests` and `default-branch`.
+- Verification: both new routes are run end to end in `kunman93/git-sandbox` on throwaway branches and issues,
+  with `master` unchanged.
 - Users who asked for spec and code in one PR now go through `write-spec`, then `implement-spec`. The two PRs take
   two merges.

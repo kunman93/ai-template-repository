@@ -102,6 +102,22 @@ choice as `implement-spec`: the user decides whether the Story is incomplete or 
 - Why: without it, removing `implement-story` loses this behavior, which the Story says it must not.
 - Alternative: a follow-up Story. Rejected: it is one bullet in one skill, and the Story's premise depends on it.
 
+### Verify the two new routes end to end in git-sandbox
+
+Two behaviors that only `implement-story` had now live elsewhere: the plan review of a revision (now in `implement-spec`)
+and the route for a finding against the Story (now in `write-spec`). Both are skill instructions, so the only real
+test is to run the skills. Task group 4 runs both in a clone of `kunman93/git-sandbox`, as earlier workflow changes did.
+
+- Base branch: a throwaway `sandbox/remove-implement-story-base` with this branch's files stands in for
+  `<default-branch>`. `master` of git-sandbox stays unchanged.
+- Planted defects make the outcome observable:
+  - Scenario A: a spec and task that disagree, a revision that rewrites one of two ticked tasks, a planted MINOR
+    finding, and a second revision after the rewritten task is done.
+  - Scenario B: a Story whose acceptance criteria contradict each other, and a plan that keeps the contradiction so
+    that the step 5 review must find it.
+- Alternative: review the skill text only. Rejected: it cannot show that the review runs before the user approves, or
+  that the loop stops on a Story defect.
+
 ### Living specs do not spell the removed name
 
 The new `spec-writing` requirement "Stories have one workflow" states which Story skills exist rather than which one
@@ -109,7 +125,7 @@ is gone.
 
 - Why: a living spec that names `implement-story` would itself break the acceptance criterion that no file outside
   the archive names it.
-- How it is checked: a task greps for the name before archive. The change's own artifacts are exempt until the
+- How it is checked: task 5.2 greps for the name before archive. The change's own artifacts are exempt until the
   archive moves them under `openspec/changes/archive/`.
 
 ### Renamed write-spec requirement
@@ -125,7 +141,7 @@ wrong model, a custom agent and the case where the skill cannot tell.
 - [Risk] A maintainer used to `implement-story` asks for it by name. → `AGENTS.md` names no such skill, so the request
   is routed by the merged-spec lookup like any other Story request.
 - [Risk] A grep for the name finds the change's own artifacts and the living specs during implementation. The living
-  specs change only when the change is archived. → Task 4.2's grep also excludes
+  specs change only when the change is archived. → Task 5.2's grep also excludes
   `openspec/changes/remove-implement-story/` and `openspec/specs/`. Never edit the living specs by hand. The Workflow
   follow-up greps again after the Archive step, without those exclusions.
 - [Trade-off] Spec and code now always need two PRs and two merges. Accepted by the Story.

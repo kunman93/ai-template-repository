@@ -65,20 +65,66 @@
     yourself.
   - Verify by reading that step 5 no longer loops on a finding against the Story.
 
-## 4. Living specs and final checks
+## 4. Verification in git-sandbox
 
-- [ ] 4.1 Confirm that the delta specs of this change cover `spec-writing`, `spec-implementation`, `pull-requests` and
+Runs from the main session after groups 1 to 3, in a clone of `kunman93/git-sandbox` (default branch `master`) in the
+session workspace. Ask the maintainer for permission to change `kunman93/git-sandbox` first. Record
+`git ls-remote origin master` before starting.
+
+Setup:
+
+- Push a throwaway base branch `sandbox/remove-implement-story-base`, cut from `origin/master`, that holds the files of
+  this feature branch.
+- In both scenarios, treat that branch as `<default-branch>`, and tell the custom `reviewer` subagent the same.
+- If a reviewer report does not follow the revised spec review mode, the session loaded the old agent file. Stop and
+  ask the user to restart the session on the feature branch.
+
+- [ ] 4.1 Scenario A, a revision in `implement-spec`:
+  - Seed the base branch with a Story issue (created with `write-story`) and a merged change for it with tasks 1.1 to
+    1.4. In that change, a spec scenario and task 1.3 disagree on the output.
+  - Run `implement-spec` on it. Implement and tick tasks 1.1 and 1.2, then hit the disagreement in task 1.3.
+  - Revise the change so that the revision also rewrites the text of ticked task 1.1, leaves it ticked, and adds one
+    vague phrase that still has only one reading (a planted MINOR).
+  - Verify that the reviewer runs before the user is asked to approve, and reports the rewritten ticked task 1.1 as
+    MAJOR.
+  - Verify that it does not report the code files or ticked task 1.2, whose text is unchanged.
+  - Verify that the reviewer reports the planted phrase as MINOR.
+  - Verify that after a fix (untick task 1.1) the reviewer approves, and only then the user is asked to approve,
+    naming the MINOR findings of the reviewer's last APPROVE report. If the loop also removed the planted phrase,
+    record that, plant it again and repeat the review.
+  - Approve the revision, then implement and tick tasks 1.1 and 1.3. Task 1.1 is now ticked and its text differs from
+    the base branch.
+  - Make a second revision that changes only the text of unticked task 1.4.
+  - Verify that the reviewer is called with a new baseline, not the first revision's, and reports neither task 1.1 nor
+    task 1.2.
+- [ ] 4.2 Scenario B, a finding against the Story in `write-spec`:
+  - Create a Story issue with `write-story` whose two acceptance criteria contradict each other.
+  - Run `write-spec`. In step 4, plant the defect: the change follows both criteria and does not resolve the
+    contradiction.
+  - If the skill raises the contradiction before step 5, record that, then rerun steps 4 and 5 with the planted plan.
+  - Verify that the reviewer reports the contradiction as a finding against the Story, and that the skill stops
+    revising and asks the user whether the Story is incomplete or changed.
+  - Verify that no revision commit follows the finding until the user answers.
+- [ ] 4.3 Close the sandbox issues and any PR, and delete the throwaway branches (remote and local). Then, from the
+  clone, verify `git ls-remote origin master` shows the same commit as before and record it. Only then delete the
+  clone.
+
+## 5. Living specs and final checks
+
+- [ ] 5.1 Confirm that the delta specs of this change cover `spec-writing`, `spec-implementation`, `pull-requests` and
   `default-branch`. Verify `openspec validate remove-implement-story --strict` passes.
-- [ ] 4.2 Verify that no file outside the archive, this change and the living specs names the skill. The living specs
+- [ ] 5.2 Verify that no file outside the archive, this change and the living specs names the skill. The living specs
   change when the change is archived, so do not edit them by hand:
   `git grep -n implement-story -- ':!openspec/changes/archive' ':!openspec/changes/remove-implement-story' ':!openspec/specs'`
   prints nothing.
-- [ ] 4.3 Verify that the archive is unchanged: `git diff --stat origin/<default-branch>...HEAD -- openspec/changes/archive` prints
+- [ ] 5.3 Verify that the archive is unchanged: `git diff --stat origin/<default-branch>...HEAD -- openspec/changes/archive` prints
   nothing.
-- [ ] 4.4 Run all commands in the Commands section of `AGENTS.md`, reporting the unconfigured ones as such.
+- [ ] 5.4 Run all commands in the Commands section of `AGENTS.md`, reporting the unconfigured ones as such.
 
 ## Workflow follow-up
 
+- Record the results of 4.1 to 4.3 in this PR's description, including the closed sandbox issues and `master` of
+  `git-sandbox` unchanged.
 - Archive the change in the Archive step of `implement-spec`. Then verify with
   `git grep -n implement-story -- ':!openspec/changes/archive'` that the living specs `spec-writing`, `pull-requests`
   and `default-branch` no longer name the skill.
