@@ -29,10 +29,11 @@ The whole workflow runs on Sonnet 5.5 in the main session, except a revision of 
 
 Runs on Sonnet 5.5.
 
-- If any of these exists, tell the user, ask what to do and create no branch:
+- When the user asks to continue the workflow on its existing branch, run [Resume](../use-worktree/SKILL.md#resume) of `use-worktree` instead of the rest of this step.
+- Otherwise, if any of these exists, tell the user, ask what to do and create no branch:
   - The branch `feature/<change-name>` locally (`git show-ref --verify refs/heads/feature/<change-name>`).
   - The branch `feature/<change-name>` on origin (`git ls-remote --exit-code --heads origin feature/<change-name>`).
-- Otherwise create a branch `feature/<change-name>` based on `origin/<default-branch>`.
+- Otherwise create a branch `feature/<change-name>` based on `origin/<default-branch>`, with [Choose](../use-worktree/SKILL.md#choose) and [Create](../use-worktree/SKILL.md#create) of `use-worktree`.
 
 ## 2. Verify clean state
 

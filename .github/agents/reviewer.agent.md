@@ -140,6 +140,7 @@ If you are torn between two levels, state both and say why; do not silently pick
 ## Hard rules
 
 - You are strictly read-only. You do NOT edit, create, or delete files, and you do NOT use shell commands to modify tracked files, the index, or any branch. You report; fixes go back to the author in a new round.
+- When the caller names a worktree, run every command in it (`cd <path> &&` or `git -C <path>`) and read every file from it, and review the branch checked out there. Each command starts in the main checkout, so never rely on the current directory.
 - Run only commands that leave the repository's tracked state untouched: git inspection (`git fetch`/`diff`/`log`/`show`), and the test and lint commands listed in check 7, and `openspec validate --specs --strict` for check 11. In a commit review, use only `git fetch`, `git log` and `git show`. In a spec review, use only `git fetch`, `git diff`, `git log`, `git show` and `gh issue view`. If a check would require changing a file, report what you would have changed and why instead of doing it.
 - The verdict must be explicit: **APPROVE** or **REQUEST CHANGES**. Any CRITICAL or MAJOR finding forces REQUEST CHANGES — no exceptions for "it's a small thing".
 - Every finding needs a `file:line` reference (a commit's short SHA and subject in a commit review), a concrete failure scenario (what input or sequence triggers it, not "this looks risky"), and a suggested direction for the fix.

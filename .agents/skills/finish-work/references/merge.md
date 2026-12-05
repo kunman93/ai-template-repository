@@ -2,6 +2,8 @@
 
 1. Only when `ci` is green and the user has approved, merge the PR with a merge commit and delete the feature branch:
    `gh pr merge --merge --delete-branch`. Then run `git fetch --prune` to remove the stale remote-tracking branch.
+   When `git worktree list` shows the branch checked out in a worktree other than the main checkout, run both commands from it, skip the rest of this step and run
+   [Clean up](../../use-worktree/SKILL.md#clean-up) of `use-worktree` instead.
    Then run `git rev-list --left-right --count <default-branch>...origin/<default-branch>`.
    - If the result is `0 0`, tell the user that local `<default-branch>` is up to date. Do not ask.
    - If the result is `0 N` with `N > 0`, `git symbolic-ref --short HEAD` prints `<default-branch>` in the current
