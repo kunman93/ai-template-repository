@@ -1,17 +1,22 @@
 ---
 name: implement-spec
-description: 'Implement a spec (an OpenSpec change already merged into the default branch by write-spec) on a feature/ branch: implement, review, PR, archive and merge. The PR closes the Story. Use when the user asks to implement a spec or an OpenSpec change, names a change merged by write-spec, or asks to work on a Story whose spec is already merged.'
+description: 'Implement a spec (an OpenSpec change already merged into the default branch by write-spec) on a feature/ branch: implement, review, PR, archive and merge. The PR closes the Story. Use when the user asks to implement a spec or an OpenSpec change, names a change merged by write-spec, gives a Story number whose spec is already merged, or asks to work on a Story whose spec is already merged.'
 ---
 
 # Implement a Spec
 
 Runs on a `feature/<change-name>` branch. It implements an OpenSpec change that `write-spec` merged into the default branch, and its PR closes the Story. To write the spec first, use the `write-spec` skill (`.agents/skills/write-spec`).
 
-The whole workflow runs on Sonnet 5.5 in the main session, except a revision of the change in step 3, which runs on Opus 5.5. Step 4 runs the `reviewer` subagent, which is pinned to Opus 5.5 in its agent file. The user names the change and moves the Story's card on the project board.
+The whole workflow runs on Sonnet 5.5 in the main session, except a revision of the change in step 3, which runs on Opus 5.5. Step 4 runs the `reviewer` subagent, which is pinned to Opus 5.5 in its agent file. The user names the change or its Story number and moves the Story's card on the project board.
 
 ## 0. Check workflow setup
 
-- Before step 1, check that the user has named the OpenSpec change (its name in `openspec/changes/`). If not, ask the user for it and stop. Do not pick a change yourself and do not start working. If the user has no spec yet, mention that the `write-spec` skill can write one.
+- Before step 1, check that the user has named the OpenSpec change (its name in `openspec/changes/`) or a Story number. If not, ask the user for one and stop. Do not pick a change yourself and do not start working. If the user has no spec yet, mention that the `write-spec` skill can write one.
+- If the input is only digits, with or without a leading `#`, it is a Story number; `<n>` is its digits without the `#`. Resolve it before any change-name check:
+  1. Fetch `<default-branch>` from origin and run `git grep -l "^Story: #<n>$" origin/<default-branch> -- 'openspec/changes/*/proposal.md' ':!openspec/changes/archive'`. Each printed path starts with `origin/<default-branch>:`; the change name is its directory under `openspec/changes/`.
+  2. One match: continue with that change name.
+  3. Several matches: list them, ask the user which change to implement and stop. Create no branch.
+  4. No match: tell the user that Story #<n> has no merged, unarchived spec, mention that the `write-spec` skill can write one, and stop. Create no branch.
 - Check that the name is kebab-case and contains no `/`. If not, ask the user for a plain change name and stop: a path such as `archive/<date>-<change-name>` would pass the next check.
 - Fetch `<default-branch>` from origin and check that the change exists unarchived there: `git cat-file -e origin/<default-branch>:openspec/changes/<change-name>/proposal.md`. If it does not, tell the user that the change is not merged into the default branch, or is already archived, and stop. Do not create a branch.
 - Read the Story from the line `Story: #<story>` of that proposal: `git show origin/<default-branch>:openspec/changes/<change-name>/proposal.md`. If the line is missing, ask the user for the Story number and wait.
