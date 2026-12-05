@@ -23,9 +23,9 @@ issue number or link). Without one, it SHALL ask the user for a Story and stop, 
 - **THEN** the skill has no amend mode: it asks for a Story and stops without creating a branch or changing `add-foo`
 
 ### Requirement: The spec gets its own docs branch
-`write-spec` SHALL run the workflow check of `implement-story`, derive a kebab-case change name from the Story, and
-create the branch `docs/<change-name>-spec` from `origin/<default-branch>`. It SHALL ask for another name when that
-change or branch already exists. It SHALL then verify the clean state with the Commands of `AGENTS.md`.
+`write-spec` SHALL run its workflow check, derive a kebab-case change name from the Story, and create the branch
+`docs/<change-name>-spec` from `origin/<default-branch>`. It SHALL ask for another name when that change or branch
+already exists. It SHALL then verify the clean state with the Commands of `AGENTS.md`.
 
 #### Scenario: New Story
 - **WHEN** `write-spec` starts on a Story whose derived change name is unused
@@ -44,9 +44,9 @@ change or branch already exists. It SHALL then verify the clean state with the C
 - **WHEN** `write-spec` creates its branch
 - **THEN** the branch is `docs/<change-name>-spec`, and the skill never creates a `docs/<change-name>-spec-fix` branch
 
-### Requirement: Research, plan and approval match implement-story
+### Requirement: Research, plan and approval
 `write-spec` SHALL research with `openspec-explore` and plan with `openspec-propose` on Opus 5.5, and get the plan
-approved on Sonnet 5.5, as the Research, Plan and Approve plan steps of `implement-story` do. It SHALL write
+approved by the user on Sonnet 5.5, naming the MINOR findings of the plan review that remain. It SHALL write
 `Story: #<n>` under the proposal's title, change only the files of the OpenSpec change and continue only after the
 user's explicit approval.
 
@@ -62,11 +62,20 @@ user's explicit approval.
 - **WHEN** the docs branch is compared with the default branch
 - **THEN** every changed file is under `openspec/changes/<change-name>/`
 
+#### Scenario: Remaining MINOR findings
+- **WHEN** the plan review approves the plan with MINOR findings
+- **THEN** the skill names those findings when it asks the user to approve the plan
+
+#### Scenario: No approval yet
+- **WHEN** the user has not explicitly approved the plan
+- **THEN** the skill does not push the docs branch or create the PR
+
 ### Requirement: The reviewer has a spec review mode
 The reviewer agent SHALL offer a spec review mode that the caller asks for. In it, the reviewer SHALL check the
-OpenSpec change of the branch against its Story and its artifacts against each other, SHALL report any changed file
-outside the change and any ticked task in the change's `tasks.md`, SHALL NOT report missing implementation or tests,
-SHALL NOT run the Commands, and SHALL end with an explicit APPROVE or REQUEST CHANGES verdict.
+OpenSpec change of the branch against its Story and its artifacts against each other, SHALL NOT report missing
+implementation or tests, SHALL NOT run the Commands, and SHALL end with an explicit APPROVE or REQUEST CHANGES verdict.
+On the `docs/` branch of `write-spec`, it SHALL also report any changed file outside the change and any ticked task in
+the change's `tasks.md`.
 
 #### Scenario: Missing tests are pending
 - **WHEN** the reviewer reviews a docs branch in spec review mode and finds no implementation or tests for the
@@ -78,11 +87,11 @@ SHALL NOT run the Commands, and SHALL end with an explicit APPROVE or REQUEST CH
 - **THEN** the reviewer reports it as a MAJOR finding and the verdict is REQUEST CHANGES
 
 #### Scenario: File outside the change
-- **WHEN** the branch changes a file outside `openspec/changes/<change-name>/`
+- **WHEN** the docs branch of `write-spec` changes a file outside `openspec/changes/<change-name>/`
 - **THEN** the reviewer reports it as a MAJOR finding
 
 #### Scenario: Ticked task
-- **WHEN** the change's `tasks.md` contains a ticked task (`- [x]`) on a branch reviewed in spec review mode
+- **WHEN** the change's `tasks.md` contains a ticked task (`- [x]`) on the docs branch of `write-spec`
 - **THEN** the reviewer reports it as a MAJOR finding and the verdict is REQUEST CHANGES
 
 #### Scenario: Reported problem not fixed
@@ -94,7 +103,8 @@ SHALL NOT run the Commands, and SHALL end with an explicit APPROVE or REQUEST CH
 `write-spec` SHALL have a separate "Review plan" step, on Opus 5.5 between the Plan and Approve plan steps, in which
 the `reviewer` subagent reviews the docs branch in spec review mode. It SHALL fix CRITICAL and MAJOR findings by
 revising the proposal and repeat the review until the verdict is APPROVE, and only then ask the user to approve the
-plan. The Approve plan step SHALL be the user's approval only and run on Sonnet 5.5.
+plan. A finding against the Story itself SHALL go to the user instead. The Approve plan step SHALL be the user's
+approval only and run on Sonnet 5.5.
 
 #### Scenario: CRITICAL or MAJOR finding
 - **WHEN** the reviewer reports a CRITICAL or MAJOR finding in the artifacts in the Review plan step
@@ -140,23 +150,23 @@ after the user's explicit approval. It SHALL never archive the change, and every
 
 ### Requirement: Finish-work never archives on a write-spec branch
 The Finalize history procedure of `finish-work` SHALL skip archiving when the workflow in use is `write-spec`, although
-the branch adds an unarchived change. For `implement-story`, it SHALL keep archiving the change the branch adds.
+the branch adds an unarchived change. For `implement-spec`, it SHALL archive the change the workflow names.
 
 #### Scenario: Finalizing a spec branch
 - **WHEN** Finalize history runs for `write-spec` on a branch that adds `openspec/changes/<change-name>/`
 - **THEN** the change is not archived and no archive commit is created
 
 #### Scenario: Finalizing a Story branch
-- **WHEN** Finalize history runs for `implement-story` on a branch that adds an unarchived change
-- **THEN** the change is archived as before
+- **WHEN** Finalize history runs for `implement-spec` on a branch where `openspec/changes/<change-name>/` exists
+- **THEN** the change is archived and the archive is committed on the branch
 
-### Requirement: A Story goes spec-first by default
-`AGENTS.md` SHALL route a Story to `write-spec` and, once its spec is merged, to `implement-spec` by default. It SHALL
-route a Story to `implement-story`, which writes the spec and the code in one PR, only when the user asks for it.
+### Requirement: A Story goes spec-first
+`AGENTS.md` SHALL route every Story request to `write-spec` and, once its spec is merged, to `implement-spec`. It SHALL
+offer no workflow that writes the spec and the code of a Story in one PR.
 
 #### Scenario: User asks to implement a Story
-- **WHEN** the user asks to work on or implement a Story without asking for `implement-story` or for spec and code in
-  one PR, and no unarchived change on `origin/<default-branch>` names the Story
+- **WHEN** the user asks to work on or implement a Story, and no unarchived change on `origin/<default-branch>` names
+  the Story
 - **THEN** the agent uses `write-spec` first, and `implement-spec` once the spec is merged
 
 #### Scenario: Story with a merged spec
@@ -178,9 +188,9 @@ route a Story to `implement-story`, which writes the spec and the code in one PR
 - **THEN** the agent uses `implement-spec`
 
 #### Scenario: User asks for spec and code in one PR
-- **WHEN** the user asks for `implement-story`, or for the spec and the code of a Story in one PR, even when an
-  unarchived change on `origin/<default-branch>` names the Story
-- **THEN** the agent uses `implement-story`
+- **WHEN** the user asks for the spec and the code of a Story in one PR
+- **THEN** the agent routes it like any other Story request: `implement-spec` when one unarchived change on
+  `origin/<default-branch>` names the Story, and `write-spec` when none does
 
 #### Scenario: User asks to amend a merged spec
 - **WHEN** the user names a change that `write-spec` merged and asks to amend or fix it outside `implement-spec`
@@ -192,8 +202,8 @@ route a Story to `implement-story`, which writes the spec and the code in one PR
 - **THEN** it names no amend mode and no request to amend a merged spec
 
 ### Requirement: An explicit workflow request skips the merged-spec lookup
-An explicit request for `implement-story`, for the spec and code in one PR, for the spec of a Story or for
-`write-spec` SHALL be routed as asked, without the lookup for a merged spec.
+An explicit request for the spec of a Story or for `write-spec` SHALL be routed to `write-spec`, without the lookup for
+a merged spec.
 
 #### Scenario: User names write-spec
 - **WHEN** the user asks for `write-spec` by name for a Story
@@ -210,13 +220,13 @@ For any Story request that is not such an explicit request, `AGENTS.md` SHALL fi
 
 ### Requirement: Docs and skill descriptions match the Story routing
 `AGENTS.md`, `README.md`, `finish-work` and `setup-repository` SHALL name `implement-spec`. The skill descriptions of
-`write-spec` and `implement-story` SHALL match the Story routing of `AGENTS.md`. `README.md` SHALL describe
+`write-spec` and `implement-spec` SHALL match the Story routing of `AGENTS.md`. `README.md` SHALL describe
 `write-spec` without an amend mode.
 
 #### Scenario: Skill descriptions match the routing
-- **WHEN** the front-matter descriptions of `write-spec` and `implement-story` are read
-- **THEN** `write-spec` is described for a Story with no merged, unarchived spec, and `implement-story` only for an
-  explicit request for it or for the spec and code of a Story in one PR
+- **WHEN** the front-matter descriptions of `write-spec` and `implement-spec` are read
+- **THEN** `write-spec` is described for a Story with no merged, unarchived spec, and `implement-spec` for a change
+  that `write-spec` merged or a Story whose spec is merged
 
 ### Requirement: The amend-mode history stays archived
 The archived change `openspec/changes/archive/2026-11-15-amend-merged-spec-with-write-spec/` SHALL stay unchanged as
@@ -226,3 +236,56 @@ the history of the removed amend mode.
 - **WHEN** amend mode is removed from `write-spec`
 - **THEN** every file in `openspec/changes/archive/2026-11-15-amend-merged-spec-with-write-spec/` is unchanged against
   `origin/<default-branch>`
+
+### Requirement: Stories have one workflow
+`write-spec` and `implement-spec` SHALL be the only skills that `AGENTS.md` routes a Story request to, and the only
+skills that write the spec or the code of a Story. `AGENTS.md`, `README.md`, the skills, the reviewer agent and the
+living specs SHALL name no Story workflow skill other than `write-story`, `write-spec` and `implement-spec`. Archived changes under `openspec/changes/archive/` SHALL stay unchanged as history.
+
+#### Scenario: Story skills
+- **WHEN** a maintainer reads the Story routing of `AGENTS.md` and lists `.agents/skills/`
+- **THEN** every Story request is routed to `write-spec` or `implement-spec`, and no other skill writes the spec or
+  the code of a Story
+
+#### Scenario: Docs name only the two workflows
+- **WHEN** a maintainer reads the Story skills named in `AGENTS.md`, `README.md`, `.agents/skills/`,
+  `.github/agents/` and `openspec/specs/`
+- **THEN** each one is `write-story`, `write-spec` or `implement-spec`
+
+#### Scenario: Archive untouched
+- **WHEN** the single-PR Story workflow is removed
+- **THEN** every file under `openspec/changes/archive/` on `origin/<default-branch>` is unchanged
+
+### Requirement: write-spec checks its workflow setup
+Before each step, `write-spec` SHALL check that the main session runs the model the step names and the default agent.
+On a mismatch, or when it cannot tell, it SHALL tell the user what to pick and stop. Subagent models are set by their
+agent file and are not part of the check.
+
+#### Scenario: Custom agent
+- **WHEN** the main session runs a custom agent
+- **THEN** the skill tells the user to switch with `/agent` and stops
+
+#### Scenario: Model or agent cannot be told
+- **WHEN** the skill cannot tell the main session model or whether a custom agent runs
+- **THEN** it tells the user what to pick with `/model` or `/agent` and stops
+
+### Requirement: A plan review finding against the Story goes to the user
+When a plan review finding shows that the Story itself is wrong, `write-spec` SHALL stop revising, say whether it
+thinks the Story is incomplete or changed, and wait for the user's decision and corrected Story. It SHALL revise an
+incomplete Story's change and review it again. For a changed Story, it SHALL ask what to do with the docs branch, its
+PR if one exists, and the change, then restart under a new, unused change name.
+
+#### Scenario: Story contradicts itself
+- **WHEN** the reviewer reports that two acceptance criteria of the Story contradict each other
+- **THEN** the skill stops revising, tells the user, and waits until the user has corrected the Story issue
+
+#### Scenario: Story incomplete
+- **WHEN** the user decides that the corrected Story is incomplete (its goal and every acceptance criterion hold, and
+  criteria are only added or sharpened)
+- **THEN** the skill revises the change with `openspec-update-change` and runs the plan review again
+
+#### Scenario: Story changed
+- **WHEN** the user decides that the Story changed
+- **THEN** the skill asks the user what to do with the docs branch, its PR if one exists, and the change, and restarts
+  at its first step under a new, unused change name, and itself deletes no branch and opens no PR for the old docs
+  branch
