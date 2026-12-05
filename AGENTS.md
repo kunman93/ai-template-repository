@@ -11,7 +11,7 @@ Read the [README.md](README.md) to understand what the repo is about.
 - If something's unclear, ask the user instead of guessing. Never assume.
 - Prefix every message that needs the user's action or decision with 🙋, and use 🙋 for nothing else.
 - Each subagent named here prefixes every message it sends with its emoji: 🔍 for `reviewer`.
-- Ask for permission before modifying anything outside the repository.
+- Ask for permission before modifying anything outside the repository. Two exceptions: the user's choice of a git worktree is the permission to create, edit and remove that worktree (see `use-worktree`), and the OpenSpec CLI sync in the Implementation Workflow.
 
 ---
 
@@ -39,7 +39,8 @@ Fill in the commands of this repository. While a command is not configured, say 
 
 All work happens on feature branches. The default branch is read-only: inspect it, but never commit to it, rebase it, or modify it in any way.
 The one exception is the fast-forward-only update of the local default branch after a merge, in the Merge procedure of
-the `finish-work` skill (`git merge --ff-only origin/<default-branch>`).
+the `finish-work` skill (`git merge --ff-only origin/<default-branch>`), or in the Clean up of the `use-worktree` skill when
+the work ran in a worktree (`git fetch origin <default-branch>:<default-branch>`).
 
 ### Feature branches
 
@@ -55,7 +56,7 @@ the `finish-work` skill (`git merge --ff-only origin/<default-branch>`).
   `finish-work` skill, always with `git push --force-with-lease --force-if-includes`. That skill is the explicit
   request for the history changes (such as `git rebase`, `git commit --amend` and `git reset --hard`) and force pushes
   that the `git-commit` skill requires.
-- Delete a feature branch only after its PR has been merged (see the Merge procedure of the `finish-work` skill).
+- Delete a feature branch only after its PR has been merged (see the Merge procedure of the `finish-work` skill and the Clean up of the `use-worktree` skill).
 
 **Never**:
 
@@ -122,6 +123,9 @@ Load the matching skill before starting any work, and follow it:
 - Maintenance the user explicitly asked for: `do-chore` (`chore/` branch).
 - Applying the project-specific Setup of a repository created from the template (default branch, Commands, `ci` steps, security link, stack skills, `ci` ruleset): `setup-repository` (`chore/setup-repository` branch).
 
+Every one of these workflows creates or resumes its branch with the `use-worktree` skill (`.agents/skills/use-worktree`),
+which asks whether to run in a git worktree or in the current checkout.
+
 Before starting any of these workflows, sync the local OpenSpec CLI with the version recorded in `.openspec-version`
 (in repositories with automatic updates enabled, CI rewrites it with the latest CLI). Do not do this for a chore that updates OpenSpec; that chore must also rewrite `.openspec-version`
 with `openspec --version > .openspec-version`.
@@ -135,7 +139,7 @@ with `openspec --version > .openspec-version`.
    - The CLI is not installed.
 4. Compare the version with `openspec --version`. If it is a plain `x.y.z` version that differs, run
    `npm install --global --ignore-scripts @fission-ai/openspec@<version>`.
-   - Do this without asking. It is the one exception to the rule above on modifying anything outside the repository.
+   - Do this without asking. It is an exception to the rule on modifying anything outside the repository (see Working Style).
    - If the install fails, tell the user and continue. Do not retry with elevated rights.
 
 Stories and bug reports are created only with the `write-story` and `write-bug-report` skills, never as free-form issues.
