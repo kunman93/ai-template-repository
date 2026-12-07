@@ -53,7 +53,12 @@ Check, in this order:
     - Instructions that now misdescribe the repo (wrong command, stale path, removed step) are **MAJOR**, consistent with check 9. Instructions that are only incomplete (for example, a new script nobody mentions) are **MINOR**.
     - For the OpenSpec-generated files (`.agents/skills/openspec-*`), suggest regenerating them with `openspec update` (with the settings of the `openspec` job in `.github/workflows/update-skills.yml`) instead of editing them by hand, because the next update would overwrite hand edits.
     - Stay read-only: report the needed update with `file:line` and a suggested direction, and do not edit anything. Fixes go back to the Implement step of the workflow skill in use.
-11. **Spec edits on `fix/` and `chore/` branches.** A diff under `openspec/specs/` is allowed only for text that sets no requirement (names, paths, references, Purpose wording) and that was wrong on `origin/<default-branch>` or became wrong through a behavior-neutral rename or move on the same branch. An edit that adds, removes or rewords a requirement, or makes the spec match code that deviates from it, is **MAJOR**: it needs a Story. Run `openspec validate --specs --strict`; if the CLI is not installed, report that instead of claiming it passed.
+11. **Spec edits on `fix/` and `chore/` branches.** A diff under `openspec/specs/` is allowed only in these cases:
+    - Text that sets no requirement (names, paths, references, Purpose wording) that was wrong on `origin/<default-branch>` or became wrong through a behavior-neutral rename or move on the same branch.
+    - A change to an existing requirement or its scenarios (including renaming its header) that keeps the requirement's purpose, adds no new behavior, and has code and tests that match it after the diff (changed in the same diff where needed).
+    - Anything else is **MAJOR**: adding or removing a requirement, a scenario or a capability, adding new behavior (such as a scenario for a new case), or making the spec match code that on `origin/<default-branch>` deviated from it. It needs a Story.
+    - A changed requirement that a pending change on `origin/<default-branch>` also modifies (`git grep -n "Requirement: <header>" origin/<default-branch> -- 'openspec/changes/*' ':!openspec/changes/archive'`) is **MAJOR**: archiving that change later would fail or silently undo the edit, so it must be implemented first.
+    - Run `openspec validate --specs --strict`; if the CLI is not installed, report that instead of claiming it passed.
 
 ## Commit review
 

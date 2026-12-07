@@ -8,7 +8,7 @@ A stack-agnostic template for AI-assisted development. It contains the workflow,
 - `.agents/skills/`:
   - `write-story`, `write-spec`, `implement-spec`: workflow skills for Stories. A Story goes through `write-spec` (writes only the spec, reviewed and merged on its own) and then `implement-spec` (implements the merged spec, and its PR closes the Story)
   - `write-bug-report`, `fix-bug`: workflow skills for bug reports and bug fixes
-  - `do-chore`: a workflow skill for maintenance you explicitly ask for (tooling, config, dependencies, docs, refactoring)
+  - `do-chore`: a workflow skill for maintenance you explicitly ask for (tooling, config, dependencies, docs, refactoring, changes to an existing requirement that keep its purpose and add no new behavior)
   - `setup-repository`: a workflow skill that applies the project-specific [Setup](#manual-setup) to a repository created from the template: default branch, Commands, `ci` steps, security link, stack skills and the `ci` ruleset. It asks before every change and keeps values that are already set
   - `finish-work`: has the cleaned-up commits checked mechanically and reviewed, creates the PR, finalizes the history (checking the commits again before each push) and merges. You don't call it directly; `write-spec`, `implement-spec`, `fix-bug`, `do-chore` and `setup-repository` use it
   - `use-worktree`: decides where a workflow runs: in a sibling directory of the checkout (a git worktree) or in the current checkout. You don't call it directly, except to abandon a workflow in a worktree; the workflow skills use it
