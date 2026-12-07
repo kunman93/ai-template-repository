@@ -120,7 +120,7 @@ Load the matching skill before starting any work, and follow it:
   - No match: `write-spec` (`docs/` branch), which writes the spec and ends at its merge.
 - A merged spec the user names to implement (an OpenSpec change that `write-spec` merged into the default branch): `implement-spec` (`feature/` branch).
 - A bug report: `fix-bug` (`fix/` branch).
-- Maintenance the user explicitly asked for: `do-chore` (`chore/` branch).
+- Maintenance the user explicitly asked for, including a change to an existing requirement that keeps its purpose and adds no new behavior: `do-chore` (`chore/` branch).
 - Applying the project-specific Setup of a repository created from the template (default branch, Commands, `ci` steps, security link, stack skills, `ci` ruleset): `setup-repository` (`chore/setup-repository` branch).
 
 Every one of these workflows creates or resumes its branch with the `use-worktree` skill (`.agents/skills/use-worktree`),
