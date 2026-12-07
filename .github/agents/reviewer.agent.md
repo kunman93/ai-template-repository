@@ -57,7 +57,7 @@ Check, in this order:
     - Text that sets no requirement (names, paths, references, Purpose wording) that was wrong on `origin/<default-branch>` or became wrong through a behavior-neutral rename or move on the same branch.
     - A change to an existing requirement or its scenarios (including renaming its header) that keeps the requirement's purpose, adds no new behavior, and has code and tests that match it after the diff (changed in the same diff where needed).
     - Anything else is **MAJOR**: adding or removing a requirement, a scenario or a capability, adding new behavior (such as a scenario for a new case), or making the spec match code that on `origin/<default-branch>` deviated from it. It needs a Story.
-    - A changed requirement that a pending change on `origin/<default-branch>` also modifies (`git grep -n "Requirement: <header>" origin/<default-branch> -- 'openspec/changes/*' ':!openspec/changes/archive'`) is **MAJOR**: archiving that change later would fail or silently undo the edit, so it must be implemented first.
+    - A changed requirement that a pending change on `origin/<default-branch>` also modifies (`git grep -n -F "Requirement: <header>" origin/<default-branch> -- 'openspec/changes/*' ':!openspec/changes/archive'`) is **MAJOR**: archiving that change later would fail or silently undo the edit, so it must be implemented first.
     - Run `openspec validate --specs --strict`; if the CLI is not installed, report that instead of claiming it passed.
 
 ## Commit review
