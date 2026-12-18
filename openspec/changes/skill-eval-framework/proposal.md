@@ -53,8 +53,8 @@ same way.
     (`kunman93/ai-template-repository-eval-sandbox` for `kunman93/ai-template-repository`). A line that serves another
     repository than `origin` counts as not configured.
   - An exception lets the agent reset that sandbox without asking (delete rulesets and branch protection, set the
-    default branch back, a force push with a lease, close issues and PRs, delete branches, create and edit the test
-    case's issues, start and remove the run's container), only in the checkout or worktree that runs the evals, when its
+    default branch back, a force push with a lease, close issues and PRs, delete branches and tags, create and edit
+    the test case's issues, start and remove the run's container), only in the checkout or worktree that runs the evals, when its
     `origin` is the repository it serves, never to the agent under test.
   - The test issues that the orchestrator creates in the sandbox are exempt from the rule that Stories and bug reports
     are created only with `write-story` and `write-bug-report`.

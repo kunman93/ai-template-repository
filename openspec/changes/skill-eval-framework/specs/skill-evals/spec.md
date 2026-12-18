@@ -304,15 +304,21 @@ The ADR SHALL state that runs create issues, branches, worktrees, PRs and merges
 ### Requirement: The reset follows a fixed order
 
 The ADR SHALL state the order of the reset. The sandbox's rulesets and branch protection are deleted, its default branch
-is set back, its open issues and PRs are closed and its other branches deleted, the test case's issues are created with
-their placeholders replaced, the snapshot with the fixtures is force pushed to its default branch with a lease (never
-plain `--force`), and only then is the run's clone made.
+is set back, its open issues and PRs are closed and its other branches and all its tags deleted, the test case's issues
+are created with their placeholders replaced, the snapshot with the fixtures is force pushed to its default branch with
+a lease (never plain `--force`), and only then is the run's clone made.
 
 #### Scenario: The run's clone has no state of an earlier run
 
 - **WHEN** a run starts after an earlier run created branches and merged a PR in the sandbox
 - **THEN** the ADR's reset gives a run clone that has only the sandbox's default branch, checked out at the snapshot of
-  the commit under test, and no remote-tracking refs of deleted branches
+  the commit under test, no tags and no remote-tracking refs of deleted branches
+
+#### Scenario: A tag keeps an old commit reachable
+
+- **WHEN** the sandbox has a tag on a commit that contains an `evals/` directory
+- **THEN** the ADR's reset deletes the tag before the snapshot is pushed, so no commit reachable in the sandbox holds
+  grading data
 
 #### Scenario: A fixture refers to a test issue
 
@@ -416,9 +422,8 @@ prepared, and stops naming each setting that drifted. The runner (#120) records 
 
 `AGENTS.md` SHALL allow the agent to reset the named sandbox without asking: force push its default branch with a lease,
 delete its rulesets and branch protection, set its default branch back, close its issues and PRs, delete its other
-branches, create and edit the test case's issues, and start and remove the run's container. The exception SHALL apply
-only in the checkout or worktree that runs the evals, when its `origin` is the repository the sandbox serves, so never
-to the agent under test.
+branches and tags, create and edit the test case's issues, and start and remove the run's container. The exception SHALL
+apply only in the checkout or worktree that runs the evals, when its `origin` is the repository the sandbox serves.
 
 #### Scenario: Agent resets the sandbox
 
