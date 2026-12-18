@@ -304,15 +304,21 @@ The ADR SHALL state that runs create issues, branches, worktrees, PRs and merges
 ### Requirement: The reset follows a fixed order
 
 The ADR SHALL state the order of the reset. The sandbox's rulesets and branch protection are deleted, its default branch
-is set back, its open issues and PRs are closed and its other branches deleted, the test case's issues are created with
-their placeholders replaced, the snapshot with the fixtures is force pushed to its default branch with a lease (never
-plain `--force`), and only then is the run's clone made.
+is set back, its open issues and PRs are closed and its other branches and all its tags deleted, the test case's issues
+are created with their placeholders replaced, the snapshot with the fixtures is force pushed to its default branch with
+a lease (never plain `--force`), and only then is the run's clone made.
 
 #### Scenario: The run's clone has no state of an earlier run
 
 - **WHEN** a run starts after an earlier run created branches and merged a PR in the sandbox
 - **THEN** the ADR's reset gives a run clone that has only the sandbox's default branch, checked out at the snapshot of
-  the commit under test, and no remote-tracking refs of deleted branches
+  the commit under test, no tags and no remote-tracking refs of deleted branches
+
+#### Scenario: A tag keeps an old commit reachable
+
+- **WHEN** the sandbox has a tag on a commit that contains an `evals/` directory
+- **THEN** the ADR's reset deletes the tag before the snapshot is pushed, so no commit reachable in the sandbox holds
+  grading data
 
 #### Scenario: A fixture refers to a test issue
 
@@ -381,13 +387,20 @@ configured sandbox no evals run.
 
 The ADR SHALL state that the sandbox is used only for the evals of the one repository it serves, allows force pushes to
 its default branch, keeps `ci` enabled because the workflow skills wait for it, does not set `UPDATE_APP_CLIENT_ID`, so
-`update-skills.yml` does nothing there, and offers rulesets (a public sandbox or a paid plan).
+`update-skills.yml` does nothing there, offers rulesets (a public sandbox or a paid plan), and never receives a commit of the
+repository under test, only the parentless snapshots of the reset (it starts empty, not as a fork or from the template).
 
 #### Scenario: Preparing a sandbox
 
 - **WHEN** a maintainer reads the ADR to prepare a sandbox repository
-- **THEN** it lists these five prerequisites and the run's token with its permissions, and says that the reset deletes
+- **THEN** it lists these six prerequisites and the run's token with its permissions, and says that the reset deletes
   everything else in the sandbox
+
+#### Scenario: Recreating the sandbox
+
+- **WHEN** a maintainer recreates a deleted sandbox
+- **THEN** the ADR says to create it empty, not as a fork or from the template, because a commit with `evals/` would stay
+  fetchable by its SHA after every reset
 
 ### Requirement: The run's token reaches only the sandbox
 
@@ -416,9 +429,8 @@ prepared, and stops naming each setting that drifted. The runner (#120) records 
 
 `AGENTS.md` SHALL allow the agent to reset the named sandbox without asking: force push its default branch with a lease,
 delete its rulesets and branch protection, set its default branch back, close its issues and PRs, delete its other
-branches, create and edit the test case's issues, and start and remove the run's container. The exception SHALL apply
-only in the checkout or worktree that runs the evals, when its `origin` is the repository the sandbox serves, so never
-to the agent under test.
+branches and tags, create and edit the test case's issues, and start and remove the run's container. The exception SHALL
+apply only in the checkout or worktree that runs the evals, when its `origin` is the repository the sandbox serves.
 
 #### Scenario: Agent resets the sandbox
 

@@ -11,7 +11,7 @@ Read the [README.md](README.md) to understand what the repo is about.
 - If something's unclear, ask the user instead of guessing. Never assume.
 - Prefix every message that needs the user's action or decision with 🙋, and use 🙋 for nothing else.
 - Each subagent named here prefixes every message it sends with its emoji: 🔍 for `reviewer`.
-- Ask for permission before modifying anything outside the repository. Two exceptions: the user's choice of a git worktree is the permission to create, edit and remove that worktree (see `use-worktree`), and the OpenSpec CLI sync in the Implementation Workflow.
+- Ask for permission before modifying anything outside the repository. Three exceptions: the user's choice of a git worktree is the permission to create, edit and remove that worktree (see `use-worktree`), the OpenSpec CLI sync in the Implementation Workflow, and the eval sandbox reset (see Git Workflow).
 
 ---
 
@@ -21,6 +21,13 @@ Read the [README.md](README.md) to understand what the repo is about.
 
 `<default-branch>` in any skill or agent file stands for the branch named here. The branch filters of
 `.github/workflows/ci.yml` name it too and must match; they cannot read this file.
+
+- Eval sandbox: `kunman93/ai-template-repository-eval-sandbox`, serving `kunman93/ai-template-repository`
+
+The sandbox is the repository where skill evals make their changes (see
+[ADR 0002](docs/decisions/0002-evaluate-skills-with-evals.md)).
+A repository without a sandbox marks the line `_not configured_`.
+A sandbox line that serves another repository than `origin` counts as not configured. No evals run without a configured sandbox.
 
 ---
 
@@ -60,9 +67,26 @@ the work ran in a worktree (`git fetch origin <default-branch>:<default-branch>`
 
 **Never**:
 
-- Push to, rebase, or rewrite the default branch
+- Push to, rebase, or rewrite this repository's default branch
 - Force push with plain `--force`
-- Force push outside the `finish-work` procedures named above
+- Force push outside the `finish-work` procedures named above and the eval sandbox reset below
+
+### Eval sandbox reset
+
+The agent may reset the eval sandbox named in the Repository section without asking, before each eval run
+(see [ADR 0002](docs/decisions/0002-evaluate-skills-with-evals.md)):
+
+- Force push its default branch, always with a lease, never with plain `--force`.
+- Delete its rulesets and branch protection, and set its default branch back.
+- Close its issues and PRs, and delete its other branches and its tags.
+- Create and edit the test case's issues.
+- Start and remove the run's container.
+
+The exception holds only when all of these are true:
+
+1. The target is the sandbox named in the Repository section or the run's container, nothing else.
+2. The agent works in the checkout or worktree that runs the evals, and its `origin` is the repository the sandbox serves.
+3. The agent is not the agent under test. That one works in a clone whose `origin` is the sandbox, so the exception never covers it.
 
 ---
 
@@ -143,6 +167,7 @@ with `openspec --version > .openspec-version`.
    - If the install fails, tell the user and continue. Do not retry with elevated rights.
 
 Stories and bug reports are created only with the `write-story` and `write-bug-report` skills, never as free-form issues.
+The test issues that the agent running the evals creates and edits in the eval sandbox are exempt, under the conditions of the Eval sandbox reset (see Git Workflow).
 
 ---
 

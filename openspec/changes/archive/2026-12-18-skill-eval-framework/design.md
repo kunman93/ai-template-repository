@@ -127,15 +127,16 @@
   another repository than `origin`, or no sandbox is named, no evals run.
 - Before each run, in this order, because the fixtures need the numbers of the created issues:
   1. Delete the sandbox's rulesets and branch protection, set its default branch back to the one the maintainer prepared
-     (recreating it if a run renamed it), close its open issues and PRs, and delete every branch but the default branch.
-     A `setup-repository` run creates a ruleset, which would block the force push. No skill changes the default branch
-     on GitHub, so setting it back only defends against a run that does.
+     (recreating it if a run renamed it), close its open issues and PRs, delete every branch but the default branch, and
+     delete every tag. A `setup-repository` run creates a ruleset, which would block the force push. No skill changes
+     the default branch on GitHub, so setting it back only defends against a run that does. A tag, pushed by a run or
+     left from the maintainer's setup, keeps its commit reachable, which could hold an `evals/` directory.
   2. Create the test case's issues, then replace every `{issue:N}` in their titles and bodies.
   3. Build the snapshot of the commit under test, with the fixtures and their placeholders replaced.
   4. Force push the snapshot to the default branch with a lease, never with plain `--force`, so the push refuses to
      overwrite a sandbox that moved since it was read.
   5. Clone the sandbox into a new run directory inside the run's container. Worktrees that `use-worktree` creates are
-     siblings of the clone, so they lie in the run directory too. The clone has only the default branch and no
+     siblings of the clone, so they lie in the run directory too. The clone has only the default branch, no tags and no
      remote-tracking refs of branches an earlier run created.
 - The exact commands are part of the runner (#120).
 - The run starts with `copilot -p "<prompt>" --no-ask-user --allow-all-tools` in the clone. The transcript goes to
@@ -148,6 +149,9 @@
   - It does not set `UPDATE_APP_CLIENT_ID`, so the weekly `update-skills.yml` does nothing there.
   - It offers rulesets: it is public, or its owner has a paid plan. Otherwise GitHub refuses the ruleset of
     `setup-repository`, and its test cases test only the "cannot do" path.
+  - It never receives a commit of the repository under test, only the parentless snapshots of the reset: it starts
+    empty, not as a fork or from the template. Deleting a ref does not delete its commit, and GitHub still serves an unreferenced commit by its SHA, so a
+    first commit with `evals/` would stay fetchable after every reset.
 - Administration write can change more than the reset restores (visibility, Actions, merge methods, branch deletion on
   merge, collaborators, deploy keys). A drifted setting would fail every later run for a reason other than the skill. So
   before each run, before step 1 of the reset and without changing anything, the orchestrator compares these settings
