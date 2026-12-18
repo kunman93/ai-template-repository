@@ -2,7 +2,7 @@
 
 ## 1. Ignore the eval workspace
 
-- [ ] 1.1 Add `.evals-workspace/` to `.gitignore` and verify that
+- [x] 1.1 Add `.evals-workspace/` to `.gitignore` and verify that
   `git check-ignore .evals-workspace/write-spec/iteration-1/benchmark.json` prints the path
 
 ## 2. Name the sandbox and allow its reset in AGENTS.md

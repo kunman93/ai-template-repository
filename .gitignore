@@ -7,6 +7,9 @@ logs
 .env.*
 *.local
 
+# Skill eval results
+.evals-workspace/
+
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json
