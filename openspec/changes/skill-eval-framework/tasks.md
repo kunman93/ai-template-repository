@@ -7,13 +7,13 @@
 
 ## 2. Name the sandbox and allow its reset in AGENTS.md
 
-- [ ] 2.1 Verify with `gh repo view kunman93/ai-template-repository-eval-sandbox` that the sandbox exists. If it does
+- [x] 2.1 Verify with `gh repo view kunman93/ai-template-repository-eval-sandbox` that the sandbox exists. If it does
   not, ask the user to create it (private, used only for evals) and wait
-- [ ] 2.2 In the Repository section of `AGENTS.md`, name the eval sandbox `kunman93/ai-template-repository-eval-sandbox`
+- [x] 2.2 In the Repository section of `AGENTS.md`, name the eval sandbox `kunman93/ai-template-repository-eval-sandbox`
   for `kunman93/ai-template-repository`, with a link to ADR 0002 and the rules that a repository without a sandbox marks
   it `_not configured_` and that a line serving another repository than `origin` counts as not configured. Verify
   against the scenarios "Agent looks for the sandbox" and "The sandbox line was copied from the template"
-- [ ] 2.3 In the Git Workflow section of `AGENTS.md`, add the exception for the sandbox reset (delete rulesets and
+- [x] 2.3 In the Git Workflow section of `AGENTS.md`, add the exception for the sandbox reset (delete rulesets and
   branch protection, set the default branch back, a force push with a lease, close issues and PRs, delete other
   branches, create and edit the test case's issues, start and remove the run's container), limited to the named sandbox
   and to the checkout or worktree that runs the evals, when its `origin` is the repository it serves and never to the
