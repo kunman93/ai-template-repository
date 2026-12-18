@@ -387,13 +387,20 @@ configured sandbox no evals run.
 
 The ADR SHALL state that the sandbox is used only for the evals of the one repository it serves, allows force pushes to
 its default branch, keeps `ci` enabled because the workflow skills wait for it, does not set `UPDATE_APP_CLIENT_ID`, so
-`update-skills.yml` does nothing there, and offers rulesets (a public sandbox or a paid plan).
+`update-skills.yml` does nothing there, offers rulesets (a public sandbox or a paid plan), and never receives a commit of the
+repository under test, only the parentless snapshots of the reset (it starts empty, not as a fork or from the template).
 
 #### Scenario: Preparing a sandbox
 
 - **WHEN** a maintainer reads the ADR to prepare a sandbox repository
-- **THEN** it lists these five prerequisites and the run's token with its permissions, and says that the reset deletes
+- **THEN** it lists these six prerequisites and the run's token with its permissions, and says that the reset deletes
   everything else in the sandbox
+
+#### Scenario: Recreating the sandbox
+
+- **WHEN** a maintainer recreates a deleted sandbox
+- **THEN** the ADR says to create it empty, not as a fork or from the template, because a commit with `evals/` would stay
+  fetchable by its SHA after every reset
 
 ### Requirement: The run's token reaches only the sandbox
 

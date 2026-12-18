@@ -149,6 +149,9 @@
   - It does not set `UPDATE_APP_CLIENT_ID`, so the weekly `update-skills.yml` does nothing there.
   - It offers rulesets: it is public, or its owner has a paid plan. Otherwise GitHub refuses the ruleset of
     `setup-repository`, and its test cases test only the "cannot do" path.
+  - It never receives a commit of the repository under test, only the parentless snapshots of the reset: it starts
+    empty, not as a fork or from the template. Deleting a ref does not delete its commit, and GitHub still serves an unreferenced commit by its SHA, so a
+    first commit with `evals/` would stay fetchable after every reset.
 - Administration write can change more than the reset restores (visibility, Actions, merge methods, branch deletion on
   merge, collaborators, deploy keys). A drifted setting would fail every later run for a reason other than the skill. So
   before each run, before step 1 of the reset and without changing anything, the orchestrator compares these settings

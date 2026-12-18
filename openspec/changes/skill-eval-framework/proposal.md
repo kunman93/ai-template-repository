@@ -42,7 +42,7 @@ same way.
     configuration runs once, and assertions that pass against `old_skill` stay as regression checks. A human reviews
     each iteration, and the skill is improved iteration by iteration until a stop condition holds.
   - **Side effects:** issues, branches, worktrees, PRs and merges happen only in the sandbox named in `AGENTS.md`, a
-    repository used for nothing else. The ADR states the order of the reset, five prerequisites, the run's token and the
+    repository used for nothing else. The ADR states the order of the reset, six prerequisites, the run's token and the
     settings check before each run.
   - **When:** a change to a skill that has `evals/evals.json` runs its evals before it is merged, and the PR body shows
     the `benchmark.json` summary of an iteration on the skill content being merged. Without a configured sandbox, the PR
@@ -80,5 +80,5 @@ None.
 - `AGENTS.md`: the Repository section and the Git Workflow section.
 - `.gitignore` gets one entry.
 - No skill, agent, workflow or CI file changes.
-- The maintainer creates the private repository `kunman93/ai-template-repository-eval-sandbox` before the
-  implementation.
+- The maintainer creates the empty repository `kunman93/ai-template-repository-eval-sandbox` (not a fork or from the
+  template) before the implementation.
