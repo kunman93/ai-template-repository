@@ -109,7 +109,8 @@
      and takes its exit code. Bash runs a trap only after a foreground command ends, but a trapped signal interrupts
      `wait` at once. So a SIGTERM sent to only `run.sh`, for example by the eval runner's timeout, removes the
      container right away. The `-it` exec stays in the foreground, because it needs the terminal, and Ctrl-C there
-     reaches the engine client too.
+     reaches the engine client too. Known limit: a signal sent to only `run.sh` during an interactive phase removes
+     the container only when the phase ends.
 - `--attach <name>` checks that a running container `<name>` exists, else fails fast, reads the repository from its
   label with `<engine> inspect`, and runs only the phase. It needs no `GH_TOKEN` on the host: the container still holds
   the one passed at start. It uses the same engine choice, so the caller keeps `CONTAINER_ENGINE` the same across
