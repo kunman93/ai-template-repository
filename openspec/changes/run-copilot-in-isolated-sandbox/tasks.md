@@ -1,0 +1,81 @@
+# Tasks
+
+## 0. Prerequisites
+
+- [ ] 0.1 Check whether Podman is installed. If it is not, ask the user for permission before installing it, since it
+  changes the host outside the repository. Without permission, do the Podman parts of the tasks below in CI only and
+  tell the user
+
+## 1. Image and start script
+
+- [ ] 1.1 Write `agent-container/Containerfile` as design.md describes: the pinned `node` LTS trixie-slim base, `git`
+  and `gh` from apt, the `copilot` binary copied from the pinned stable `ghcr.io/github/copilot-cli` image, the
+  OpenSpec CLI at the build argument's version, the user `node` with a user-owned npm prefix,
+  `COPILOT_AUTO_UPDATE=false`, `tini` as the entrypoint, and the prepare script. Verify that `podman build` and
+  `docker build` succeed and that `copilot --version`, `gh --version`, `git --version` and `openspec --version` run in
+  the image as `node`
+- [ ] 1.2 Write the prepare script: `gh auth setup-git`, `user.useConfigOnly=true`, the git identity from `gh api
+  user` (name, else login) only when it succeeds, and the clone into `/home/node/work/<repo>` with no token in the
+  URL. Verify that a clone with a token that cannot read `/user` still succeeds and that `git commit` then fails for
+  lack of an identity (scenario "Token cannot read its user")
+- [ ] 1.3 Write `agent-container/run.sh` with `--keep <name>`, `--attach <name>`, `--exec`, `<owner/repo>` and `--
+  <args>`, the engine choice, the detached start with the repository label, the removal trap and the `exec` phases of
+  design.md. Verify against the scenarios "Interactive start", "Non-interactive start", "Shell in the container",
+  "Token missing", "No repository given", "No engine installed", "Host is signed in to gh", "Both engines installed",
+  "Only Docker installed", "CONTAINER_ENGINE override", "Eval runner saves the run directory", "Attach to a missing
+  container", "Eval runner aborts a phase", "Developer gets the agent's work" (also after SIGINT, SIGTERM and SIGHUP)
+  and "run.sh is killed with SIGKILL", and that `shellcheck agent-container/*.sh` reports nothing
+- [ ] 1.4 Start Copilot interactively and with `-p` in the container, and check whether it asks to trust the folder.
+  If it does, preseed the trusted folder in the image, and verify that both starts run without a prompt. Verify
+  against the scenario "Agent deletes a file and runs a command"
+- [ ] 1.5 With a token that has "Copilot Requests", run a `-p` phase with `--keep` that creates a sibling worktree
+  with `use-worktree` and sets `--session-id <uuid>`, then a second phase with `--attach`, `--resume <uuid>` and
+  `--model` set to another model. Verify the scenario "Second phase resumes the session": the second phase knows the
+  first phase's context and sees its changes in the clone and the worktree. Verify the scenario "Token in Copilot's
+  state", with a first phase whose shell commands print no token, by searching `~/.copilot` for the token as
+  design.md's smoke test does. If the token is found, the task fails: stop and tell the user. Remove the container. If
+  the CLI cannot resume on another model, tell the user, because ADR 0002 then needs a revision in #120
+
+## 2. Smoke tests
+
+- [ ] 2.1 Write `agent-container/smoke-test.sh` with the checks of design.md, run through `run.sh --exec`, `--keep`
+  and `--attach`, with no token on any command line. Confirm on both engines that the mount allowlist of design.md
+  covers an unchanged `run.sh`. Verify that it passes on Podman and on Docker against the scenarios "Isolation holds",
+  "Agent reads the host's SSH keys", "Agent uses the host's gh login", "Agent starts a container on the host", "Agent
+  gains a capability", "Token in the output" and "Token at rest"
+- [ ] 2.2 Break the isolation on purpose, one at a time and on both engines, and verify that the smoke test fails and
+  names the check without printing the token: mount the home directory (scenario "A change mounts the home
+  directory"), mount the Docker socket, drop `--cap-drop=ALL` (scenario "A change drops --cap-drop=ALL"), print the
+  token, clone with `x-access-token:<token>@` in the URL (scenario "A change writes the token into the clone"), and
+  make `--attach` start a new container. Revert each break
+- [ ] 2.3 Run `smoke-test.sh` 10 times on each engine and verify that every run passes
+- [ ] 2.4 Ask the user for a repository and a token that can write to it, then verify in the container that a commit
+  on a new branch gets the token user's name and noreply email and that the push succeeds (scenarios "Agent commits
+  and pushes" and "Developer gets the agent's work"). Fetch the branch on the host, check that no container of the run
+  remains, and delete the branch
+
+## 3. CI and Renovate
+
+- [ ] 3.1 Add `.github/workflows/agent-container.yml` as design.md describes. Verify on the pull request that the
+  workflow runs and passes on both engines (scenario "Pull request changes run.sh"). Verify the path filter (scenario
+  "Pull request does not touch the container") with a draft pull request that targets the feature branch and changes
+  only `README.md`: the workflow must not run. Close it and delete its branch
+- [ ] 3.2 Add `dockerfile` to `enabledManagers` in `.github/renovate.json`, with a package rule that groups the
+  container images into one pull request. Verify with `npx --yes --package renovate -- renovate-config-validator
+  .github/renovate.json` that the config is valid and that `LOG_LEVEL=debug npx --yes renovate --platform=local
+  --dry-run=lookup` finds both images in `agent-container/Containerfile` (scenario "New Copilot CLI release")
+
+## 4. ADR and README
+
+- [ ] 4.1 Copy `docs/decisions/adr-template.md` to `docs/decisions/0003-run-copilot-in-an-isolated-container.md`. Fill
+  it in with status `accepted`, the options and decision of design.md, the security boundary, the known limits, the
+  revisit path and links to ADR 0002 and Story #32, and delete the optional sections that are not needed. Verify
+  against the scenarios "Reader looks for the security boundary" and "Reader asks why not a VM"
+- [ ] 4.2 In `README.md`, list `agent-container/` and its workflow under "What is included". Add a section on the
+  container: Podman (preferred) or Docker, the fine-grained token with "Copilot Requests" and the repository
+  permissions the work needs, exporting it without leaving it in the shell history, and the interactive, `-p`,
+  `--exec`, `--keep` and `--attach` starts, and how to find and remove a leftover container with `<engine> ps -a
+  --filter label=agent-container=run`, after checking that no `run.sh` is still running. Say that Renovate also
+  updates the container images. Verify against the scenario "Developer wants to start Copilot in the container", and
+  that every documented command runs as written
+- [ ] 4.3 Run `openspec validate --all --strict` and verify that it passes
