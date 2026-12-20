@@ -160,11 +160,17 @@ author.
 Changes made in the container SHALL reach the host only through `git push` to the remote. The one exception is a kept
 container, whose run directory the caller copies out (see "A caller can keep the container"). Unless the caller asked
 to keep it, the container SHALL be removed when the run ends, also when `run.sh` gets SIGINT, SIGTERM or SIGHUP.
+A signal SHALL remove the container without waiting for a running phase to end.
 
 #### Scenario: Developer gets the agent's work
 
 - **WHEN** the agent pushed a branch and the container exited
 - **THEN** the developer fetches the branch on the host, and no container of the run remains
+
+#### Scenario: Only run.sh gets SIGTERM during a phase
+
+- **WHEN** a non-interactive phase of `run.sh` without `--keep` runs, and only the `run.sh` process gets SIGTERM
+- **THEN** the container is removed right away, which ends the phase
 
 ### Requirement: Leftover containers can be found
 

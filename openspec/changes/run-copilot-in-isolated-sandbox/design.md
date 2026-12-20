@@ -104,7 +104,12 @@
      `agent-container.repo=<owner/repo>`, the name from `--keep` or a generated one, and no `--init`, `-v`, `--mount`,
      `-p`, `--privileged` or socket.
   5. Without `--keep`, sets a trap on `EXIT`, `INT`, `TERM` and `HUP` that removes the container.
-  6. Runs the prepare script with `<engine> exec`, then the phase (below). A failed prepare exits non-zero.
+  6. Runs the prepare script with `<engine> exec`, then the phase (below). A failed prepare exits non-zero. Every exec
+     without `-it` runs in the background with `<&0`, so stdin still reaches it, and `run.sh` waits for it with `wait`
+     and takes its exit code. Bash runs a trap only after a foreground command ends, but a trapped signal interrupts
+     `wait` at once. So a SIGTERM sent to only `run.sh`, for example by the eval runner's timeout, removes the
+     container right away. The `-it` exec stays in the foreground, because it needs the terminal, and Ctrl-C there
+     reaches the engine client too.
 - `--attach <name>` checks that a running container `<name>` exists, else fails fast, reads the repository from its
   label with `<engine> inspect`, and runs only the phase. It needs no `GH_TOKEN` on the host: the container still holds
   the one passed at start. It uses the same engine choice, so the caller keeps `CONTAINER_ENGINE` the same across
