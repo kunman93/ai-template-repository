@@ -24,7 +24,8 @@
   "Token missing", "No repository given", "No engine installed", "Host is signed in to gh", "Both engines installed",
   "Only Docker installed", "CONTAINER_ENGINE override", "Eval runner saves the run directory", "Attach to a missing
   container", "Eval runner aborts a phase", "Developer gets the agent's work" (also after SIGINT, SIGTERM and SIGHUP),
-  "Only run.sh gets SIGTERM during a phase" (send SIGTERM to only the `run.sh` PID during a long `--exec` phase) and
+  "Only run.sh gets SIGTERM during a phase" (start a long `--exec` phase with stdin that is not a terminal, for
+  example `run.sh --exec <owner/repo> -- sleep 300 </dev/null &`, and send SIGTERM to only the `run.sh` PID) and
   "run.sh is killed with SIGKILL", and that `shellcheck agent-container/*.sh` reports nothing
 - [ ] 1.4 Start Copilot interactively and with `-p` in the container, and check whether it asks to trust the folder.
   If it does, preseed the trusted folder in the image, and verify that both starts run without a prompt. Verify
