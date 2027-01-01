@@ -2,13 +2,13 @@
 
 ## 0. Prerequisites
 
-- [ ] 0.1 Check whether Podman is installed. If it is not, ask the user for permission before installing it, since it
+- [x] 0.1 Check whether Podman is installed. If it is not, ask the user for permission before installing it, since it
   changes the host outside the repository. Without permission, do the Podman parts of the tasks below in CI only and
   tell the user
 
 ## 1. Image and start script
 
-- [ ] 1.1 Write `agent-container/Containerfile` as design.md describes: the pinned `node` LTS trixie-slim base, `git`
+- [x] 1.1 Write `agent-container/Containerfile` as design.md describes: the pinned `node` LTS trixie-slim base, `git`
   and `gh` from apt, the `copilot` binary copied from the pinned stable `ghcr.io/github/copilot-cli` image, the
   OpenSpec CLI at the build argument's version, the user `node` with a user-owned npm prefix,
   `COPILOT_AUTO_UPDATE=false`, `tini` as the entrypoint, and the prepare script. Verify that `podman build` and
