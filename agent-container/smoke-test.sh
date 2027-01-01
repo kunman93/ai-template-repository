@@ -111,7 +111,7 @@ mounts=$("$engine" inspect --format '{{range .Mounts}}{{.Source}}:{{.Destination
 pass "$engine inspect lists no mount"
 
 # --attach finds the kept clone, needs no host token and keeps the container.
-attached=$(env -u GH_TOKEN "$run_sh" --attach "$name" --exec -- ls marker)
+attached=$(env -u GH_TOKEN "$run_sh" --attach "$name" --exec -- ls marker) || fail "--attach sees the kept clone" "$attached"
 [[ $attached == marker ]] || fail "--attach sees the kept clone" "$attached"
 pass "--attach sees the kept clone"
 
