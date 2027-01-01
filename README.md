@@ -17,8 +17,10 @@ A stack-agnostic template for AI-assisted development. It contains the workflow,
 - `.github/ISSUE_TEMPLATE/`: issue forms for Stories, bug reports and feature requests.
 - `.github/pull_request_template.md`: the pull request template that the agent fills out when it creates a PR.
 - `.github/workflows/ci.yml`: a CI skeleton whose job `ci` validates OpenSpec specs and changes with the CLI version in `.openspec-version`.
-- `.github/renovate.json`: a monthly Renovate update of the GitHub Actions the workflows use, grouped into one PR. The workflows pin third-party actions to a commit SHA, which Renovate keeps current. It needs the [Renovate GitHub App](https://github.com/apps/renovate) installed on the repository.
+- `.github/renovate.json`: a monthly Renovate update of the GitHub Actions the workflows use, grouped into one PR, and of the container images of `agent-container/`, grouped into another. The workflows pin third-party actions to a commit SHA, which Renovate keeps current. It needs the [Renovate GitHub App](https://github.com/apps/renovate) installed on the repository.
+- `.github/workflows/agent-container.yml`: runs the smoke test of `agent-container/` on Podman and Docker for every PR that changes the container.
 - `.github/workflows/update-skills.yml`: weekly skill and OpenSpec updates; it runs only in repositories that set `UPDATE_APP_CLIENT_ID`.
+- `agent-container/`: runs Copilot CLI with full permissions in an isolated container, see [Running Copilot in a container](#running-copilot-in-a-container).
 - `docs/decisions/`: architecture decision records in the [MADR](https://adr.github.io/madr/) format, with the template for new records.
 - `openspec/` and `.agents/skills/openspec-*`: [OpenSpec](https://github.com/Fission-AI/OpenSpec) setup for spec-driven changes.
 
@@ -30,6 +32,76 @@ A stack-agnostic template for AI-assisted development. It contains the workflow,
 - [GitHub CLI](https://cli.github.com) (`gh`), signed in
 - [Git](https://git-scm.com) 2.56 or later, because the `git-commit` skill stages resolved merge conflicts with `git add --resolved`
 - [OpenSpec CLI](https://github.com/Fission-AI/OpenSpec). Before a workflow, the agent reinstalls it globally at the version in `.openspec-version` on the default branch if yours differs (see `AGENTS.md`). Repositories pinned to different versions therefore swap the global install back and forth.
+
+---
+
+## Running Copilot in a container
+
+`agent-container/run.sh` starts Copilot CLI with `--allow-all` in a container that mounts no host path and sees no host credential except the one token you pass in. The container clones the repository itself, and your changes leave by `git push`. The boundary and its limits are in [ADR 0003](docs/decisions/0003-run-copilot-in-an-isolated-container.md).
+
+### Prerequisites
+
+- [Podman](https://podman.io) (preferred: rootless, no daemon) or Docker. `run.sh` uses `CONTAINER_ENGINE` if set, else Podman if installed, else Docker.
+- A [fine-grained personal access token](https://github.com/settings/personal-access-tokens/new) with the "Copilot Requests" permission, and the repository permissions the work needs (for example Contents read and write to push).
+  - "Copilot Requests" appears only when the repository access is "Public repositories". With "Only select repositories" you need a second token, with no repository permission, for Copilot. Copilot reads `GH_TOKEN`, so set it to the token that fits the run.
+  - Use a short expiry and the fewest repositories. The agent can read the token and print it.
+- No unauthenticated engine API and no cloud metadata endpoint may be reachable from the container's network: the container has open egress.
+- A host that needs a proxy to reach GitHub is not supported. `run.sh` clears the proxy settings, so the clone fails.
+
+### Start Copilot in a container
+
+Example: work on this repository, `kunman93/ai-template-repository`.
+
+1. Open a terminal in your checkout of this repository.
+2. Put the token in the environment of that terminal by entering the following command. Paste the token and press Enter:
+
+   ```bash
+   read -rs GH_TOKEN && export GH_TOKEN
+   ```
+
+   > [!NOTE]
+   > `read -rs` keeps it out of your shell history and off the screen. Nothing else is needed: the token disappears when you close the terminal.
+3. Start Copilot on the repository in a container:
+
+   ```bash
+   agent-container/run.sh kunman93/ai-template-repository
+   ```
+
+   > [!NOTE]
+   > The repository argument is the one the container clones and works on. Pass any `<owner/repo>` that your token can read. Type `/exit` to leave; the container is removed when you leave.
+4. Copilot works on the clone inside the container. Your checkout is untouched.
+
+For one prompt without the interactive session, put the Copilot arguments after `--`: `agent-container/run.sh kunman93/ai-template-repository -- -p "<prompt>"`.
+
+> [!NOTE]
+> Running `agent-container/run.sh` without arguments lists the other options.
+
+### Copy a run directory out
+
+Without `--keep`, the container is removed when `run.sh` ends. With `agent-container/run.sh --keep <name> <owner/repo>`, it stays running under `<name>` until you remove it with `<engine> rm -f <name>`, and it keeps the token inside until then.
+
+`<engine> cp <name>:/home/node/work <dest>` copies the clone out of it. Copilot wrote everything in that copy, so it can hold files that act on your host. Treat it as untrusted data:
+
+- A git hook or git config entry runs a command when you run `git` in the copy.
+- Editor settings or tasks run when you open the folder.
+- A symlink points to a host file, for example `~/.ssh/id_ed25519`.
+
+> [!IMPORTANT]
+> To check the copy's git state, run it inside the container: `agent-container/run.sh --attach <name> --exec -- git status`. Never run `git` or open an editor in the copy, and never follow a symlink in it.
+
+### Leftover containers
+
+`run.sh` removes its container when it ends, also on Ctrl-C, SIGTERM and SIGHUP. SIGKILL cannot be trapped, so a killed `run.sh` without `--keep` leaves a container that still holds the token.
+
+1. Check that no `run.sh` is still running: `pgrep -f agent-container/run.sh`.
+2. List the leftovers: `<engine> ps -a --filter label=agent-container=run`.
+3. Remove each with `<engine> rm -f <name>`.
+
+A smoke test that got SIGKILL leaves containers whose name starts with `agent-container-smoke-`. Remove them the same way.
+
+### Tests
+
+`agent-container/smoke-test.sh` proves the isolation and needs `GH_TOKEN` with read access to the repository. CI runs it on Podman and Docker. Renovate updates the container images monthly.
 
 ---
 

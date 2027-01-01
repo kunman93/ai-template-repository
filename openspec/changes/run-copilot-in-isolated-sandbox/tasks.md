@@ -92,7 +92,7 @@
   `.git`, symlinks and files the agent controls), the revisit path and links to ADR 0002 and Story
   #32, and delete the optional sections that are not needed. Verify against the scenarios "Reader looks for the
   security boundary" and "Reader asks why not a VM"
-- [ ] 4.2 In `README.md`, list `agent-container/` and its workflow under "What is included". Add a section on the
+- [x] 4.2 In `README.md`, list `agent-container/` and its workflow under "What is included". Add a section on the
   container: Podman (preferred) or Docker, the fine-grained token with "Copilot Requests" and the repository
   permissions the work needs, exporting it without leaving it in the shell history, and the interactive, `-p`,
   `--exec`, `--keep` and `--attach` starts, and how to find and remove a leftover container with `<engine> ps -a
@@ -103,4 +103,4 @@
   container, and never run `git`, open an editor or follow a symlink in the copy. Say that Renovate also updates the
   container images. Verify against the scenarios "Developer wants to start Copilot in the container" and "Developer
   copies a run directory out", and that every documented command runs as written
-- [ ] 4.3 Run `openspec validate --all --strict` and verify that it passes
+- [x] 4.3 Run `openspec validate --all --strict` and verify that it passes
