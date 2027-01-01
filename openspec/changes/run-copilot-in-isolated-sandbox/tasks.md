@@ -85,7 +85,7 @@
 
 ## 4. ADR and README
 
-- [ ] 4.1 Copy `docs/decisions/adr-template.md` to `docs/decisions/0003-run-copilot-in-an-isolated-container.md`. Fill
+- [x] 4.1 Copy `docs/decisions/adr-template.md` to `docs/decisions/0003-run-copilot-in-an-isolated-container.md`. Fill
   it in with status `accepted`, the options and decision of design.md, the security boundary, the known limits
   (including the host prerequisite that no unauthenticated engine API and no cloud metadata endpoint is reachable from
   the container, the missing resource limits, the user's engine configuration, and the copied run directory whose
