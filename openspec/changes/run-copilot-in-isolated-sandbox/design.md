@@ -115,6 +115,9 @@
      `run.sh` then passes `PATH`, `HOME` and the other variables the image needs with `-e`, with the values of the
      image. Docker gets `HTTP_PROXY`, `HTTPS_PROXY`, `FTP_PROXY`, `NO_PROXY`, `ALL_PROXY` and their lower-case forms set empty
      with `-e`, which overrides the proxies it injects from `~/.docker/config.json`.
+     The build of step 3 gets no host proxy either, because its install scripts run third-party code: Podman builds with
+     `--http-proxy=false`, and Docker builds with the same variables set empty with `--build-arg`, which overrides the
+     proxies of `~/.docker/config.json`.
   5. The trap on `EXIT`, `INT`, `TERM` and `HUP` is set before step 4 starts the container. Step 4 also gives the
      container the label `agent-container.attempt=<random>`, new for every start. The trap removes only the container
      whose ID it finds with that label, never one found by name, so a start that loses a name race to a concurrent
