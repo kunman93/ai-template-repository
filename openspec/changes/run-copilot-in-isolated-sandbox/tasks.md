@@ -31,7 +31,8 @@
   started by hand with the right name), "Attach without a host token", "Eval runner aborts a phase", "Developer gets
   the agent's work" (also after SIGINT, SIGTERM and SIGHUP), "Only run.sh gets SIGTERM during a phase" (start a long
   `--exec` phase with stdin that is not a terminal, for example `run.sh --exec <owner/repo> -- sleep 300 </dev/null
-  &`, and send SIGTERM to only the `run.sh` PID) and "run.sh is killed with SIGKILL", and that `shellcheck
+  &`, and send SIGTERM to only the `run.sh` PID) and "run.sh is killed with SIGKILL", that on a local Podman the
+  start passes `--env-host=false`, and that `shellcheck
   agent-container/*.sh` reports nothing
 - [ ] 1.4 Start Copilot interactively and with `-p` in the container, and check whether it asks to trust the folder.
   If it does, preseed the trusted folder in the image, and verify that both starts run without a prompt. Verify
@@ -54,13 +55,13 @@
   gains a capability", "Host has proxy settings with a password", "Token in the output" and "Token at rest"
 - [ ] 2.2 Break the isolation on purpose, one at a time and on both engines, and verify that the smoke test fails and
   names the check without printing the token: mount the home directory (scenario "A change mounts the home
-  directory"), bind-mount a host file at `/etc/hostname` (scenario "A change mounts a host file at an allowed path"),
-  on Podman drop `--http-proxy=false` (scenario "Host has proxy settings with a password"), then only
-  `--env-host=false`, then only `--unsetenv-all` (both scenario "Podman configuration sets variables"), and on Docker
-  drop the proxy overrides (scenario "Host has proxy settings with a password"), mount the Docker socket, drop `--cap-drop=ALL` (scenario "A change drops --cap-drop=ALL"), print the
-  token, clone with `x-access-token:<token>@` in the URL (scenario "A change writes the token into the clone"), and
-  make `--attach` start a new container. After each failing run, check that no container and no temporary
-  `DOCKER_CONFIG` or `containers.conf` of the test remains. Revert
+  directory"); bind-mount a host file at `/etc/hostname` (scenario "A change mounts a host file at an allowed path");
+  mount the Docker socket; drop `--cap-drop=ALL` (scenario "A change drops --cap-drop=ALL"); print the token; clone
+  with `x-access-token:<token>@` in the URL (scenario "A change writes the token into the clone"); make `--attach`
+  start a new container; on Podman drop `--http-proxy=false` (scenario "Host has proxy settings with a password"),
+  then only `--env-host=false`, then only `--unsetenv-all` (both scenario "Podman configuration sets variables"); on
+  Docker drop the proxy overrides (scenario "Host has proxy settings with a password"). After each failing run, check
+  that no container and no temporary `DOCKER_CONFIG` or `containers.conf` of the test remains. Revert
   each break
 - [ ] 2.3 Run `smoke-test.sh` 10 times on each engine and verify that every run passes
 - [ ] 2.4 Ask the user for a repository and a token that can write to it, then verify in the container that a commit
