@@ -35,7 +35,7 @@
   Podman connection on Linux (`podman system service` and `CONTAINER_HOST`) succeeds and passes the scenario "Podman
   configuration sets variables", that a failing Podman probe stops the start, and that `shellcheck
   agent-container/*.sh` reports nothing
-- [ ] 1.4 Start Copilot interactively and with `-p` in the container, and check whether it asks to trust the folder.
+- [x] 1.4 Start Copilot interactively and with `-p` in the container, and check whether it asks to trust the folder.
   If it does, preseed the trusted folder in the image, and verify that both starts run without a prompt. Verify
   against the scenario "Agent deletes a file and runs a command"
 - [ ] 1.5 With a token that has "Copilot Requests", run a `-p` phase with `--keep` that creates a sibling worktree
