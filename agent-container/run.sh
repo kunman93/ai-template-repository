@@ -67,6 +67,10 @@ else
   die "neither podman nor docker is installed"
 fi
 command -v "$engine" >/dev/null || die "container engine not found: $engine"
+case $(basename "$engine") in
+  podman | docker) ;;
+  *) die "unsupported container engine: $engine (podman or docker)" ;;
+esac
 
 # Runs a command in the background and waits for it, so a trapped signal interrupts the wait at once.
 # With </dev/null for the phases that must not read stdin, and <&0 for the ones that must.
