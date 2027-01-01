@@ -38,7 +38,7 @@
 - [x] 1.4 Start Copilot interactively and with `-p` in the container, and check whether it asks to trust the folder.
   If it does, preseed the trusted folder in the image, and verify that both starts run without a prompt. Verify
   against the scenario "Agent deletes a file and runs a command"
-- [ ] 1.5 With a token that has "Copilot Requests", run a `-p` phase with `--keep` that creates a sibling worktree
+- [x] 1.5 With a token that has "Copilot Requests", run a `-p` phase with `--keep` that creates a sibling worktree
   with `use-worktree` and sets `--session-id <uuid>`, then a second phase with `--attach`, `--resume <uuid>` and
   `--model` set to another model. Verify the scenario "Second phase resumes the session": the second phase knows the
   first phase's context and sees its changes in the clone and the worktree. Verify the scenario "Token in Copilot's
