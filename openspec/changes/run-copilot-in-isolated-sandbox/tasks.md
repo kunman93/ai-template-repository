@@ -31,8 +31,9 @@
   started by hand with the right name), "Attach without a host token", "Eval runner aborts a phase", "Developer gets
   the agent's work" (also after SIGINT, SIGTERM and SIGHUP), "Only run.sh gets SIGTERM during a phase" (start a long
   `--exec` phase with stdin that is not a terminal, for example `run.sh --exec <owner/repo> -- sleep 300 </dev/null
-  &`, and send SIGTERM to only the `run.sh` PID) and "run.sh is killed with SIGKILL", that on a local Podman the
-  start passes `--env-host=false`, and that `shellcheck
+  &`, and send SIGTERM to only the `run.sh` PID) and "run.sh is killed with SIGKILL", that a start through a remote
+  Podman connection on Linux (`podman system service` and `CONTAINER_HOST`) succeeds and passes the scenario "Podman
+  configuration sets variables", that a failing Podman probe stops the start, and that `shellcheck
   agent-container/*.sh` reports nothing
 - [ ] 1.4 Start Copilot interactively and with `-p` in the container, and check whether it asks to trust the folder.
   If it does, preseed the trusted folder in the image, and verify that both starts run without a prompt. Verify
@@ -52,7 +53,8 @@
   to its version check. Confirm on both engines that the mount allowlist of design.md
   covers an unchanged `run.sh`. Verify that it passes on Podman and on Docker against the scenarios "Isolation holds",
   "Agent reads the host's SSH keys", "Agent uses the host's gh login", "Agent starts a container on the host", "Agent
-  gains a capability", "Host has proxy settings with a password", "Token in the output" and "Token at rest"
+  gains a capability", "Host has proxy settings with a password", "Podman configuration sets variables", "Token in
+  the output" and "Token at rest"
 - [ ] 2.2 Break the isolation on purpose, one at a time and on both engines, and verify that the smoke test fails and
   names the check without printing the token: mount the home directory (scenario "A change mounts the home
   directory"); bind-mount a host file at `/etc/hostname` (scenario "A change mounts a host file at an allowed path");
