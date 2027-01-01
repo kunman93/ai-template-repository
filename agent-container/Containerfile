@@ -15,7 +15,8 @@ ENV HOME=/home/node \
     PATH=/home/node/.npm-global/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin \
     COPILOT_AUTO_UPDATE=false
 RUN npm install --global --ignore-scripts "@fission-ai/openspec@${OPENSPEC_VERSION:?}" \
-    && mkdir /home/node/work
+    && mkdir /home/node/work /home/node/.copilot \
+    && echo '{"trustedFolders":["/home/node/work"]}' > /home/node/.copilot/config.json
 WORKDIR /home/node/work
 
 ENTRYPOINT ["/usr/bin/tini", "--"]
