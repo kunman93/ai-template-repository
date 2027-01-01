@@ -78,7 +78,7 @@
   "Pull request does not touch the container") with a draft pull request that targets the feature branch and changes
   only `README.md`: the workflow must not run. Push a second commit to it that changes only `.openspec-version`: the
   workflow must run. Close it and delete its branch
-- [ ] 3.2 Add `dockerfile` to `enabledManagers` in `.github/renovate.json`, with a package rule that groups the
+- [x] 3.2 Add `dockerfile` to `enabledManagers` in `.github/renovate.json`, with a package rule that groups the
   container images into one pull request. Verify with `npx --yes --package renovate -- renovate-config-validator
   .github/renovate.json` that the config is valid and that `LOG_LEVEL=debug npx --yes renovate --platform=local
   --dry-run=lookup` finds both images in `agent-container/Containerfile` (scenario "New Copilot CLI release")
