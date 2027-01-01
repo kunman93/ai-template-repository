@@ -103,8 +103,11 @@
      `--security-opt=no-new-privileges`, `-e GH_TOKEN` (by name, so the value is not in the process list or shell
      history), the labels `agent-container=kept` with `--keep` or `agent-container=run` without, and
      `agent-container.repo=<owner/repo>`, the name from `--keep` or a generated one, and no `--init`, `-v`, `--mount`,
-     `-p`, `--privileged` or socket. Podman gets `--http-proxy=false` and `--unsetenv-all`, so it does not forward the host's proxy variables
-     and drops every default variable, including the ones a `containers.conf` adds with `env` or `env_host = true`.
+     `-p`, `--privileged` or socket. Podman gets `--http-proxy=false`, `--env-host=false` and `--unsetenv-all`.
+     `--http-proxy=false` stops it from forwarding the host's proxy variables. `--env-host=false` overrides an
+     `env_host = true` in `containers.conf`, which would otherwise pass the whole host environment, and which
+     `--unsetenv-all` does not remove. `--unsetenv-all` drops every default variable, including the ones an `env` entry
+     of `containers.conf` adds.
      `run.sh` then passes `PATH`, `HOME` and the other variables the image needs with `-e`, with the values of the
      image. Docker gets `HTTP_PROXY`, `HTTPS_PROXY`, `FTP_PROXY`, `NO_PROXY`, `ALL_PROXY` and their lower-case forms set empty
      with `-e`, which overrides the proxies it injects from `~/.docker/config.json`.
@@ -196,8 +199,8 @@
   `CONTAINERS_CONF_OVERRIDE` at a temporary `containers.conf` with `env_host = true` and the sentinel in `env`. The
   temporary files are removed by the `EXIT` trap, because the Docker copy can hold registry credentials. The image is
   cached by then, so the fake proxy does not reach the build. The implementation confirms on both engines that this
-  build uses only the cache, and that on Podman `--unsetenv-all` removes the sentinel of the `env` entry and leaves a
-  working `PATH`. A leaked proxy also makes the clone fail, which fails the start as well.
+  build uses only the cache, and that on Podman `--env-host=false` keeps the host's variables out despite
+  `env_host = true`, `--unsetenv-all` removes the sentinel of the `env` entry, and a working `PATH` remains. A leaked proxy also makes the clone fail, which fails the start as well.
 - Each check prints its name and result. The script exits on the first failure, with that check's non-zero exit code.
 - A push needs a token that can write, which CI does not hold. The push and the commit identity are verified by hand
   in the implementation, against the eval sandbox.

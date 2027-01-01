@@ -55,7 +55,7 @@
 - [ ] 2.2 Break the isolation on purpose, one at a time and on both engines, and verify that the smoke test fails and
   names the check without printing the token: mount the home directory (scenario "A change mounts the home
   directory"), bind-mount a host file at `/etc/hostname` (scenario "A change mounts a host file at an allowed path"),
-  drop `--http-proxy=false` and `--unsetenv-all` on Podman and the proxy overrides on Docker (scenarios "Host has
+  drop `--http-proxy=false`, `--env-host=false` and `--unsetenv-all` on Podman and the proxy overrides on Docker (scenarios "Host has
   proxy settings with a password" and "Podman configuration sets variables"), mount the Docker socket, drop `--cap-drop=ALL` (scenario "A change drops --cap-drop=ALL"), print the
   token, clone with `x-access-token:<token>@` in the URL (scenario "A change writes the token into the clone"), and
   make `--attach` start a new container. After each failing run, check that no container and no temporary
