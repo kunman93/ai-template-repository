@@ -42,8 +42,8 @@
 - Persistent Copilot state across runs. Each new container starts with an empty `~/.copilot`; only the phases of one
   kept container share it.
 - Testing Windows hosts, and macOS hosts in CI. On macOS, Podman and Docker Desktop run containers in a Linux VM, so
-  the boundary there is at least as strong. The remote Podman client (macOS, and Windows outside WSL2) is not tested:
-  it gets no `--env-host=false` (see Start, step 4).
+  the boundary there is at least as strong. The remote Podman client (macOS, and Windows outside WSL2) is tested on
+  Linux through `podman system service` and `CONTAINER_HOST`; a real macOS or Windows host is not.
 
 ## Decisions
 
@@ -105,12 +105,13 @@
      history), the labels `agent-container=kept` with `--keep` or `agent-container=run` without, and
      `agent-container.repo=<owner/repo>`, the name from `--keep` or a generated one, and no `--init`, `-v`, `--mount`,
      `-p`, `--privileged` or socket. Podman gets `--http-proxy=false`, `--env-host=false` and `--unsetenv-all`.
-     `--http-proxy=false` stops it from forwarding the host's proxy variables. On a local Podman (`podman info --format
-     '{{.Host.ServiceIsRemote}}'` prints `false`), `--env-host=false` overrides an
-     `env_host = true` in `containers.conf`, which would otherwise pass the whole host environment, and which
-     `--unsetenv-all` does not remove. The remote client (macOS, Windows outside WSL2) has no `--env-host` option, so
-     `run.sh` leaves it out there. `--unsetenv-all` drops every default variable, including the ones an `env` entry
-     of `containers.conf` adds.
+     `--http-proxy=false` stops it from forwarding the host's proxy variables. On a local Podman, `--env-host=false`
+     overrides an `env_host = true` in `containers.conf`, which would otherwise pass the whole host environment, and
+     which `--unsetenv-all` does not remove. The remote client (macOS, Windows outside WSL2) has no `--env-host` option
+     and does not apply `env_host` at all, which a start through a remote connection on Linux confirmed, so `run.sh`
+     leaves the option out there. It probes with `podman info --format '{{.Host.ServiceIsRemote}}'`: it leaves the
+     option out only when the probe prints exactly `true`, and a failing probe stops the start. `--unsetenv-all` drops
+     every default variable, including the ones an `env` entry of `containers.conf` adds.
      `run.sh` then passes `PATH`, `HOME` and the other variables the image needs with `-e`, with the values of the
      image. Docker gets `HTTP_PROXY`, `HTTPS_PROXY`, `FTP_PROXY`, `NO_PROXY`, `ALL_PROXY` and their lower-case forms set empty
      with `-e`, which overrides the proxies it injects from `~/.docker/config.json`.
