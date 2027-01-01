@@ -14,7 +14,7 @@
   `COPILOT_AUTO_UPDATE=false`, `tini` as the entrypoint, and the prepare script. Verify that `podman build` and
   `docker build` succeed and that `copilot --version`, `gh --version`, `git --version` and `openspec --version` run in
   the image as `node`
-- [ ] 1.2 Write the prepare script: `gh auth setup-git`, `user.useConfigOnly=true`, the git identity from `gh api
+- [x] 1.2 Write the prepare script: `gh auth setup-git`, `user.useConfigOnly=true`, the git identity from `gh api
   user` (name, else login) only when it succeeds, and the clone into `/home/node/work/<repo>` with no token in the
   URL. Verify that a clone with a token that cannot read `/user` still succeeds and that `git commit` then fails for
   lack of an identity (scenario "Token cannot read its user")
