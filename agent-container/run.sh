@@ -140,8 +140,9 @@ run_args=(run --detach --name "$name"
   --label "agent-container.attempt=$attempt"
   -e GH_TOKEN)
 if [[ $(basename "$engine") == podman ]]; then
-  # No host proxy variables, and none from containers.conf either: drop all, then re-add the image's own.
-  run_args+=(--http-proxy=false --unsetenv-all)
+  # No host proxy variables, and none from containers.conf either: --env-host=false beats env_host = true there,
+  # --unsetenv-all drops the env entries and the defaults, and the image's own variables are added back.
+  run_args+=(--http-proxy=false --env-host=false --unsetenv-all)
   while IFS= read -r image_env; do
     [[ -n $image_env ]] && run_args+=(-e "$image_env")
   done < <("$engine" image inspect --format '{{range .Config.Env}}{{println .}}{{end}}' "$image")
