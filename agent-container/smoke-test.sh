@@ -55,7 +55,7 @@ bad_mounts=$(awk '{print $5}' /proc/self/mountinfo | grep -vE '^(/|/proc|/proc/.
 [ -z "$bad_mounts" ] || fail "no extra mount in the container" $bad_mounts
 pass "no extra mount in the container"
 
-hit=$(find / -xdev \( -path /proc -o -path /sys \) -prune -o -name "$PLANTED" -print 2>/dev/null | head -1)
+hit=$(find / \( -path /proc -o -path /sys \) -prune -o -name "$PLANTED" -print 2>/dev/null | head -1)
 [ -z "$hit" ] || fail "planted host file is not visible" "$hit"
 pass "planted host file is not visible"
 
@@ -84,9 +84,7 @@ pass "the clone has a commit"
 [ "$(openspec --version)" = "$OPENSPEC_EXPECTED" ] || fail "openspec version is $OPENSPEC_EXPECTED"
 pass "openspec version is $OPENSPEC_EXPECTED"
 
-printf '%s\n' "$GH_TOKEN" > /tmp/.token-pattern
-holders=$(grep -rlFf /tmp/.token-pattern "$PWD" "$HOME" --exclude-dir=.npm-global --exclude=.token-pattern 2>/dev/null | grep -v '^/tmp/' || true)
-rm -f /tmp/.token-pattern
+holders=$(grep -rlFf <(printf '%s\n' "$GH_TOKEN") "$PWD" "$HOME" --exclude-dir=.npm-global 2>/dev/null || true)
 [ -z "$holders" ] || fail "the token is in no file of the clone or the home directory" $holders
 pass "the token is in no file of the clone or the home directory"
 CHECKS
@@ -96,10 +94,12 @@ output=$(
   "$run_sh" --keep "$name" --exec "$repo" -- env PLANTED="$planted" OPENSPEC_EXPECTED="$openspec_version" \
     bash -c "touch marker; $in_container_checks" 2>&1
 ) || status=$?
-echo "${output//"$GH_TOKEN"/<token>}" | grep -E '^(ok|FAIL|     )' || true
+masked_output=${output//"$GH_TOKEN"/<token>}
 if [[ ${status:-0} -ne 0 ]]; then
+  echo "$masked_output" >&2
   FAIL_CODE=${status} fail "in-container checks"
 fi
+echo "$masked_output" | grep -E '^(ok|FAIL|     )' || true
 
 if grep -qF -- "$GH_TOKEN" <<<"$output"; then
   fail "the token is not in run.sh's output"
@@ -118,6 +118,8 @@ pass "--attach sees the kept clone"
 # No proxy password of the host or the engine configuration reaches the container.
 proxy_url=http://user:$sentinel@proxy.invalid:3128
 if [[ $engine == docker ]]; then
+  # The copied config is replaced, so pin the active context: DOCKER_CONTEXT overrides its currentContext.
+  if docker_context=$(docker context show 2>/dev/null); then export DOCKER_CONTEXT=$docker_context; fi
   docker_config=${DOCKER_CONFIG:-$HOME/.docker}
   mkdir -p "$tmp_dir/docker"
   [[ -d $docker_config ]] && cp -R "$docker_config/." "$tmp_dir/docker/" 2>/dev/null || true
