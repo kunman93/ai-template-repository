@@ -72,7 +72,7 @@ read -rs GH_TOKEN && export GH_TOKEN
 
 `run.sh` removes its container when it ends, also on Ctrl-C, SIGTERM and SIGHUP. SIGKILL cannot be trapped, so a killed `run.sh` without `--keep` leaves a container that still holds the token.
 
-1. Check that no `run.sh` is still running: `pgrep -f agent-container/run.sh`.
+1. Check that no `run.sh` is still running: `pgrep -af 'run\.sh'` prints nothing.
 2. List the leftovers: `<engine> ps -a --filter label=agent-container=run`.
 3. Remove each with `<engine> rm -f <name>`.
 
