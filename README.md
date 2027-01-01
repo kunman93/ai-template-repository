@@ -118,3 +118,4 @@ Create Stories and bug reports with the `write-story` and `write-bug-report` ski
   2. Store its private key as the secret `UPDATE_APP_PRIVATE_KEY` first, then its Client ID as the variable `UPDATE_APP_CLIENT_ID`: the variable switches the jobs on, and they fail without the key. Variables and secrets are not copied from the template, so do this in every repository. An organization variable of the same name also switches the jobs on.
   3. The `openspec` job sets the template's OpenSpec profile and workflows. If you change the OpenSpec skill list, change the job too, or its PRs undo your choice.
 - **Decision record template:** `docs/decisions/adr-template.md` is copied unchanged from MADR; never edit it locally. The source and upgrade steps are in `docs/decisions/README.md`.
+
