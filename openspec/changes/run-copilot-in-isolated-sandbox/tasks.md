@@ -73,7 +73,7 @@
 
 ## 3. CI and Renovate
 
-- [ ] 3.1 Add `.github/workflows/agent-container.yml` as design.md describes. Verify on the pull request that the
+- [x] 3.1 Add `.github/workflows/agent-container.yml` as design.md describes. Verify on the pull request that the
   workflow runs and passes on both engines (scenario "Pull request changes run.sh"). Verify the path filter (scenario
   "Pull request does not touch the container") with a draft pull request that targets the feature branch and changes
   only `README.md`: the workflow must not run. Push a second commit to it that changes only `.openspec-version`: the
