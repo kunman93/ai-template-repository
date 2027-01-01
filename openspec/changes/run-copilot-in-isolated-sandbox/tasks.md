@@ -65,7 +65,7 @@
   Docker drop the proxy overrides (scenario "Host has proxy settings with a password"). After each failing run, check
   that no container and no temporary `DOCKER_CONFIG` or `containers.conf` of the test remains. Revert
   each break
-- [ ] 2.3 Run `smoke-test.sh` 10 times on each engine and verify that every run passes
+- [x] 2.3 Run `smoke-test.sh` 10 times on each engine and verify that every run passes
 - [ ] 2.4 Ask the user for a repository and a token that can write to it, then verify in the container that a commit
   on a new branch gets the token user's name and noreply email and that the push succeeds (scenarios "Agent commits
   and pushes" and "Developer gets the agent's work"). Fetch the branch on the host, check that no container of the run
