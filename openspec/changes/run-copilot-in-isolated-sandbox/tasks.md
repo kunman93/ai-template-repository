@@ -55,7 +55,7 @@
   "Agent reads the host's SSH keys", "Agent uses the host's gh login", "Agent starts a container on the host", "Agent
   gains a capability", "Host has proxy settings with a password", "Podman configuration sets variables", "Token in
   the output" and "Token at rest"
-- [ ] 2.2 Break the isolation on purpose, one at a time and on both engines, and verify that the smoke test fails and
+- [x] 2.2 Break the isolation on purpose, one at a time and on both engines, and verify that the smoke test fails and
   names the check without printing the token: mount the home directory (scenario "A change mounts the home
   directory"); bind-mount a host file at `/etc/hostname` (scenario "A change mounts a host file at an allowed path");
   mount the Docker socket; drop `--cap-drop=ALL` (scenario "A change drops --cap-drop=ALL"); print the token; clone
