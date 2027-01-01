@@ -18,7 +18,7 @@
   user` (name, else login) only when it succeeds, and the clone into `/home/node/work/<repo>` with no token in the
   URL. Verify that a clone with a token that cannot read `/user` still succeeds and that `git commit` then fails for
   lack of an identity (scenario "Token cannot read its user")
-- [ ] 1.3 Write `agent-container/run.sh` with `--keep <name>`, `--attach <name>`, `--exec`, `<owner/repo>` and `--
+- [x] 1.3 Write `agent-container/run.sh` with `--keep <name>`, `--attach <name>`, `--exec`, `<owner/repo>` and `--
   <args>`, the engine choice, the removal trap set before the detached start that removes only the container with the
   start's own `agent-container.attempt` label (disarmed for `--keep` once the prepare script succeeds), the detached start with the repository label and the `exec` phases of design.md, with `-t` only
   when stdin and stdout are terminals. Verify against the scenarios "Attach with a repository", "Redirected output",
@@ -48,7 +48,7 @@
 
 ## 2. Smoke tests
 
-- [ ] 2.1 Write `agent-container/smoke-test.sh` with the checks of design.md, run through `run.sh --exec`, `--keep`
+- [x] 2.1 Write `agent-container/smoke-test.sh` with the checks of design.md, run through `run.sh --exec`, `--keep`
   and `--attach`, with no token on any command line, and the OpenSpec version of the host's `.openspec-version` passed
   to its version check. Confirm on both engines that the mount allowlist of design.md
   covers an unchanged `run.sh`. Verify that it passes on Podman and on Docker against the scenarios "Isolation holds",

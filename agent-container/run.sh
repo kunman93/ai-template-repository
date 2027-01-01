@@ -127,6 +127,12 @@ trap 'exit 130' INT
 trap 'exit 143' TERM
 trap 'exit 129' HUP
 
+if [[ $(basename "$engine") == podman ]]; then
+  # The remote client has no --env-host and never applies env_host, so the option is left out there.
+  service_is_remote=$("$engine" info --format '{{.Host.ServiceIsRemote}}' 2>/dev/null) \
+    || die "cannot tell whether Podman runs remotely: '$engine info' failed"
+fi
+
 build_log=$(mktemp)
 "$engine" build --quiet -f "$script_dir/Containerfile" \
   --build-arg "OPENSPEC_VERSION=$(<"$script_dir/../.openspec-version")" \
@@ -142,7 +148,8 @@ run_args=(run --detach --name "$name"
 if [[ $(basename "$engine") == podman ]]; then
   # No host proxy variables, and none from containers.conf either: --env-host=false beats env_host = true there,
   # --unsetenv-all drops the env entries and the defaults, and the image's own variables are added back.
-  run_args+=(--http-proxy=false --env-host=false --unsetenv-all)
+  run_args+=(--http-proxy=false --unsetenv-all)
+  [[ $service_is_remote == true ]] || run_args+=(--env-host=false)
   while IFS= read -r image_env; do
     [[ -n $image_env ]] && run_args+=(-e "$image_env")
   done < <("$engine" image inspect --format '{{range .Config.Env}}{{println .}}{{end}}' "$image")
