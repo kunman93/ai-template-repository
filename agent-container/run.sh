@@ -22,8 +22,12 @@ EOF
   exit 2
 }
 
-die() {
+log() {
   echo "run.sh: $*" >&2
+}
+
+die() {
+  log "error: $*"
   exit 1
 }
 
@@ -149,6 +153,7 @@ else
   done
 fi
 
+log "building the image (cached layers are reused)"
 build_log=$(mktemp)
 iid_file=$(mktemp)
 "$engine" build --quiet -f "$script_dir/Containerfile" --iidfile "$iid_file" "${build_args[@]}" \
@@ -180,11 +185,18 @@ fi
 
 "$engine" "${run_args[@]}" "$image_id" >/dev/null
 
+log "preparing the clone of $repo in the container"
 run_in_background "$engine" exec -w "$work_dir" "$name" prepare.sh "$repo" </dev/null
 if [[ -n $keep_name ]]; then
   cleanup_armed=false
+  log "the container $name is kept: remove it with '$engine rm -f $name'"
 fi
 
+if $exec_mode; then
+  log "running the command in the clone"
+else
+  log "starting Copilot"
+fi
 status=0
 run_phase "$name" "$repo" || status=$?
 exit "$status"
