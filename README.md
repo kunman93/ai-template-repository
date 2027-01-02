@@ -61,7 +61,7 @@ Example: work on this repository, `kunman93/ai-template-repository`.
    read -rs GH_TOKEN && export GH_TOKEN
    ```
 
-   Then enter one of the following commands, depending on whether you have a separate Copilot token. `run.sh` passes any `COPILOT_GITHUB_TOKEN` that is set, also one that your shell profile exports, so without a separate token you clear it.
+   Then enter one of the following commands, depending on whether you have a separate Copilot token. `run.sh` passes any `COPILOT_GITHUB_TOKEN` that is set and not empty, also one that your shell profile exports, so without a separate token you clear it.
 
    With a separate Copilot token, paste it and press Enter:
 
@@ -76,7 +76,7 @@ Example: work on this repository, `kunman93/ai-template-repository`.
    ```
 
    > [!NOTE]
-   > `read -rs` keeps the tokens out of your shell history and off the screen. Nothing else is needed: they disappear when you close the terminal. Do not put a token in the repository, `--keep` or `--attach` argument of `run.sh`: it refuses them. Arguments after `--` are not checked.
+   > `read -rs` keeps the tokens out of your shell history and off the screen. Nothing else is needed: they disappear when you close the terminal. Never put a token in an argument of `run.sh`. It refuses one in the repository, `--keep` or `--attach` argument, but does not check the arguments after `--`, which show in `ps` and in Copilot's session.
 3. Start Copilot on the repository in a container:
 
    ```bash
