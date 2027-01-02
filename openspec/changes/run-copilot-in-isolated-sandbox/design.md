@@ -101,10 +101,10 @@
 - `run.sh [--keep <name>] [--exec] <owner/repo> [-- <args>]` and `run.sh --attach <name> [--exec] [-- <args>]` on the
   host.
 - A start:
-  1. Fails fast when the repository, `--keep` or `--attach` argument contains `GH_TOKEN` or `COPILOT_GITHUB_TOKEN`
-     (before any message echoes it or an engine sees it), when the repository is missing, `GH_TOKEN` is empty, no engine
-     is found, or with `--keep` a container of that name exists, so the trap of step 5 only ever removes the container
-     this start created.
+  1. Fails fast when the repository, `--keep` or `--attach` argument contains the non-empty value of `GH_TOKEN` or
+     `COPILOT_GITHUB_TOKEN` (before any message echoes it or an engine sees it), when the repository is missing,
+     `GH_TOKEN` is empty, no engine is found, or with `--keep` a container of that name exists, so the trap of step 5
+     only ever removes the container this start created.
   2. Picks the engine: `CONTAINER_ENGINE`, else `podman`, else `docker`.
   3. Builds the image from `agent-container/` with the OpenSpec version as build argument. The build is cached. It
      writes the image ID with `--iidfile`, and the later steps use that ID instead of the tag, because a concurrent
@@ -205,13 +205,14 @@
 - The token search everywhere is `grep -rlFf <(printf '%s\n' "$GH_TOKEN" "$COPILOT_GITHUB_TOKEN")`, so no token is on a
   command line and a hit prints only the file name.
 - On the host it sets an `EXIT` trap that removes its kept container before it starts it, so a failed check leaves no
-  container. The container name is `agent-container-smoke-` with a random suffix, so the trap cannot remove an
-  unrelated container and the README can name the prefix for a smoke test that got SIGKILL. The trap also removes the
-  temporary files. It runs with `--keep`, then runs a second command with `--attach` and checks that it sees a marker file
-  the first one wrote in the clone. It searches the captured output for both tokens as above. `<engine> logs` holds only
-  the output of PID 1 (`sleep`), so it is not searched. With a fake token, so the real one stays off every command
-  line, it also passes the token as the repository (alone and as `owner/<token>`), `--keep` and `--attach` argument, and
-  a fake Copilot token as the repository, and checks that `run.sh` refuses each one without printing it.
+  container. The container name is `agent-container-smoke-` with a random suffix, so the trap cannot remove an unrelated
+  container and the README can name the prefix for a smoke test that got SIGKILL. The trap also removes the temporary
+  files. It runs with `--keep`, then runs a second command with `--attach` and checks that it sees a marker file the
+  first one wrote in the clone. It searches the captured output for both tokens as above. `<engine> logs` holds only the
+  output of PID 1 (`sleep`), so it is not searched. With a fake token, so the real one stays off every command line, it
+  also passes the token as the repository (alone and as `owner/<token>`), `--keep` and `--attach` argument, and a fake
+  Copilot token as the repository, `--keep` and `--attach` argument, and checks that `run.sh` refuses each one without
+  printing it.
 - The proxy start: after the first start has built the image, the host side runs one more short start whose only
   checks are the sentinel and that `COPILOT_GITHUB_TOKEN`, which it sets to empty for this start, is not set in the
   container. For it, it sets `HTTP_PROXY`, `HTTPS_PROXY` and their lower-case forms to a URL with a random

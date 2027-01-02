@@ -80,9 +80,10 @@
   `smoke-test.sh` 10 times on each engine and verify that every run passes (scenarios "Token in the output" and
   "Token at rest")
 - [ ] 2.6 Ask the user for a `GH_TOKEN` that can write to the eval sandbox without "Copilot Requests" and a
-  `COPILOT_GITHUB_TOKEN` with only "Copilot Requests". Run a `-p` phase with `--keep` in which Copilot commits on a
-  new branch and pushes it. Verify the scenario "Copilot with a separate token", and "Token in Copilot's state" for
-  both tokens by searching `~/.copilot` as design.md's smoke test does. Delete the branch and remove the container
+  `COPILOT_GITHUB_TOKEN` with only "Copilot Requests". Run a `-p` phase with `--keep` in which Copilot commits on a new
+  branch and pushes it, and whose commands print no token. Verify the scenario "Copilot with a separate token", and
+  "Token in Copilot's state" for both tokens by searching `~/.copilot` as design.md's smoke test does. Delete the branch
+  and remove the container
 
 ## 3. CI and Renovate
 
