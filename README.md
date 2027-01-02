@@ -45,7 +45,7 @@ A stack-agnostic template for AI-assisted development. It contains the workflow,
 - A [fine-grained personal access token](https://github.com/settings/personal-access-tokens/new) for the repository, with the permissions the work needs (for example Contents read and write to push). `run.sh` takes it from `GH_TOKEN`, and git and `gh` use it.
 - For Copilot, either of:
   - A second fine-grained token with only the "Copilot Requests" permission, in `COPILOT_GITHUB_TOKEN`. "Copilot Requests" appears only when the repository access is "Public repositories", so this token cannot push.
-  - No second token, if your `GH_TOKEN` has "Copilot Requests" as well, which works for public repositories only. Copilot then falls back to `GH_TOKEN`.
+  - No second token, if your `GH_TOKEN` has "Copilot Requests" as well. Copilot then falls back to `GH_TOKEN`. That token has read-only access to public repositories, so the agent cannot push, and its work is lost when the container is removed.
 - Use a short expiry and the fewest repositories. The agent can read the tokens and print them.
 - No unauthenticated engine API and no cloud metadata endpoint may be reachable from the container's network: the container has open egress.
 - A host that needs a proxy to reach GitHub is not supported. `run.sh` clears the proxy settings, so the clone fails.
@@ -55,15 +55,28 @@ A stack-agnostic template for AI-assisted development. It contains the workflow,
 Example: work on this repository, `kunman93/ai-template-repository`.
 
 1. Open a terminal in your checkout of this repository.
-2. Put the tokens in the environment of that terminal by entering the following commands. Paste each token and press Enter. Skip the second command if you have no separate Copilot token:
+2. Put the repository token in the environment of that terminal by entering the following command. Paste the token and press Enter:
 
    ```bash
    read -rs GH_TOKEN && export GH_TOKEN
+   ```
+
+   Then enter one of the following commands, depending on whether you have a separate Copilot token. `run.sh` passes any `COPILOT_GITHUB_TOKEN` that is set, also one that your shell profile exports, so without a separate token you clear it.
+
+   With a separate Copilot token, paste it and press Enter:
+
+   ```bash
    read -rs COPILOT_GITHUB_TOKEN && export COPILOT_GITHUB_TOKEN
    ```
 
+   Without one:
+
+   ```bash
+   unset COPILOT_GITHUB_TOKEN
+   ```
+
    > [!NOTE]
-   > `read -rs` keeps them out of your shell history and off the screen. Nothing else is needed: the tokens disappear when you close the terminal. Never put a token in the arguments of `run.sh`: it refuses them.
+   > `read -rs` keeps the tokens out of your shell history and off the screen. Nothing else is needed: they disappear when you close the terminal. Do not put a token in the repository, `--keep` or `--attach` argument of `run.sh`: it refuses them. Arguments after `--` are not checked.
 3. Start Copilot on the repository in a container:
 
    ```bash
