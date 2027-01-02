@@ -218,7 +218,8 @@
   container. For it, it sets `HTTP_PROXY`, `HTTPS_PROXY` and their lower-case forms to a URL with a random
   sentinel password. On Docker it points `DOCKER_CONFIG` at a temporary copy of the user's Docker configuration
   directory whose `config.json` is replaced by one with only the same proxies. The replaced file drops the
-  `currentContext`, so the script pins the active context with `DOCKER_CONTEXT`. On Podman it points
+  `currentContext`, so the script pins the active context with `DOCKER_CONTEXT`, unless `DOCKER_HOST` is set, which
+  `DOCKER_CONTEXT` would override. On Podman it points
   `CONTAINERS_CONF_OVERRIDE` at a temporary `containers.conf` with `env_host = true` and the sentinel in `env`. The
   temporary files are removed by the `EXIT` trap, because the Docker copy can hold registry credentials. The image is
   cached by then, so the fake proxy does not reach the build. The implementation confirms on both engines that this
