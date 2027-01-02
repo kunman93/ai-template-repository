@@ -13,7 +13,9 @@ usage() {
 usage: run.sh [--keep <name>] [--exec] <owner/repo> [-- <args>]
        run.sh --attach <name> [--exec] [-- <args>]
 
-  GH_TOKEN          token for git, gh and Copilot (required, except with --attach)
+  GH_TOKEN          token for git and gh, and for Copilot without COPILOT_GITHUB_TOKEN
+                    (required, except with --attach)
+  COPILOT_GITHUB_TOKEN  optional token with "Copilot Requests" for Copilot
   CONTAINER_ENGINE  podman or docker (default: podman if installed, else docker)
   --keep <name>     keep the container running after the run, under <name>
   --attach <name>   run a phase in the kept container <name>
@@ -49,7 +51,9 @@ forwarded_args=("$@")
 
 # Checked first: the errors below echo the arguments, and a container name would show the token in every 'ps'.
 for arg in "$repo" "$keep_name" "$attach_name"; do
-  [[ -z ${GH_TOKEN:-} || $arg != *"$GH_TOKEN"* ]] || die "the token was passed as an argument: pass it only in GH_TOKEN"
+  for token in "${GH_TOKEN:-}" "${COPILOT_GITHUB_TOKEN:-}"; do
+    [[ -z $token || $arg != *"$token"* ]] || die "a token was passed as an argument: pass it only in its variable"
+  done
 done
 
 if [[ -n $attach_name ]]; then
@@ -175,6 +179,7 @@ run_args=(run --detach --name "$container_name"
   --label "agent-container.repo=$repo"
   --label "agent-container.attempt=$attempt"
   -e GH_TOKEN)
+[[ -z ${COPILOT_GITHUB_TOKEN:-} ]] || run_args+=(-e COPILOT_GITHUB_TOKEN)
 if [[ $(basename "$engine") == podman ]]; then
   # No host proxy variables, and none from containers.conf either: --env-host=false beats env_host = true there,
   # --unsetenv-all drops the env entries and the defaults, and the image's own variables are added back.

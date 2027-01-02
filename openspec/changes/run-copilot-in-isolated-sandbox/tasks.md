@@ -45,7 +45,7 @@
   state", with a first phase whose shell commands print no token, by searching `~/.copilot` for the token as
   design.md's smoke test does. If the token is found, the task fails: stop and tell the user. Remove the container. If
   the CLI cannot resume on another model, tell the user, because ADR 0002 then needs a revision in #120
-- [ ] 1.6 In `run.sh`, pass `COPILOT_GITHUB_TOKEN` into the container by name when it is set and not empty, and refuse
+- [x] 1.6 In `run.sh`, pass `COPILOT_GITHUB_TOKEN` into the container by name when it is set and not empty, and refuse
   a repository, `--keep` or `--attach` argument that contains it, as for `GH_TOKEN`. Name both tokens in the usage
   text. Verify the scenarios "Token passed as an argument" for both tokens and "No separate Copilot token"
 
