@@ -47,6 +47,11 @@ while (($#)); do
 done
 forwarded_args=("$@")
 
+# Checked first: the errors below echo the arguments, and a container name would show the token in every 'ps'.
+for arg in "$repo" "$keep_name" "$attach_name"; do
+  [[ -z ${GH_TOKEN:-} || $arg != *"$GH_TOKEN"* ]] || die "the token was passed as an argument: pass it only in GH_TOKEN"
+done
+
 if [[ -n $attach_name ]]; then
   [[ -z $repo && -z $keep_name ]] || usage
 else

@@ -106,6 +106,20 @@ if [[ $output == *"$GH_TOKEN"* ]]; then
 fi
 pass "the token is not in run.sh's output"
 
+# A fake token, so the real one never reaches a command line, and no engine, so a broken guard starts no container.
+fake_token=github_pat_fake_$suffix
+misuse() { GH_TOKEN=$fake_token CONTAINER_ENGINE=/nonexistent/podman "$run_sh" "$@" 2>&1 </dev/null; }
+misuse_output=$(
+  misuse "$fake_token"
+  misuse "owner/$fake_token"
+  misuse --keep "$fake_token" "$repo"
+  misuse --attach "$fake_token" --exec -- true
+) || true
+if [[ $(grep -c 'the token was passed as an argument' <<<"$misuse_output") != 4 || $misuse_output == *"$fake_token"* ]]; then
+  fail "run.sh refuses the token as an argument" "$misuse_output"
+fi
+pass "run.sh refuses the token as an argument"
+
 mounts=$("$engine" inspect --format '{{range .Mounts}}{{.Source}}:{{.Destination}} {{end}}' "$name")
 [[ -z ${mounts// /} ]] || fail "$engine inspect lists no mount" "$mounts"
 pass "$engine inspect lists no mount"
