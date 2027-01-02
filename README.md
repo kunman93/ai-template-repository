@@ -37,14 +37,16 @@ A stack-agnostic template for AI-assisted development. It contains the workflow,
 
 ## Running Copilot in a container
 
-`agent-container/run.sh` starts Copilot CLI with `--allow-all` in a container that mounts no host path and sees no host credential except the one token you pass in. The container clones the repository itself, and your changes leave by `git push`. The boundary and its limits are in [ADR 0003](docs/decisions/0003-run-copilot-in-an-isolated-container.md).
+`agent-container/run.sh` starts Copilot CLI with `--allow-all` in a container that mounts no host path and sees no host credential except the tokens you pass in. The container clones the repository itself, and your changes leave by `git push`. The boundary and its limits are in [ADR 0003](docs/decisions/0003-run-copilot-in-an-isolated-container.md).
 
 ### Prerequisites
 
 - [Podman](https://podman.io) (preferred: rootless, no daemon) or Docker. `run.sh` uses `CONTAINER_ENGINE` if set, else Podman if installed, else Docker.
-- A [fine-grained personal access token](https://github.com/settings/personal-access-tokens/new) with the "Copilot Requests" permission, and the repository permissions the work needs (for example Contents read and write to push).
-  - "Copilot Requests" appears only when the repository access is "Public repositories". With "Only select repositories" you need a second token, with no repository permission, for Copilot. Copilot reads `GH_TOKEN`, so set it to the token that fits the run.
-  - Use a short expiry and the fewest repositories. The agent can read the token and print it.
+- A [fine-grained personal access token](https://github.com/settings/personal-access-tokens/new) for the repository, with the permissions the work needs (for example Contents read and write to push). `run.sh` takes it from `GH_TOKEN`, and git and `gh` use it.
+- For Copilot, either of:
+  - A second fine-grained token with only the "Copilot Requests" permission, in `COPILOT_GITHUB_TOKEN`. "Copilot Requests" appears only when the repository access is "Public repositories", so this token cannot push.
+  - No second token, if your `GH_TOKEN` has "Copilot Requests" as well, which works for public repositories only. Copilot then falls back to `GH_TOKEN`.
+- Use a short expiry and the fewest repositories. The agent can read the tokens and print them.
 - No unauthenticated engine API and no cloud metadata endpoint may be reachable from the container's network: the container has open egress.
 - A host that needs a proxy to reach GitHub is not supported. `run.sh` clears the proxy settings, so the clone fails.
 
@@ -53,14 +55,15 @@ A stack-agnostic template for AI-assisted development. It contains the workflow,
 Example: work on this repository, `kunman93/ai-template-repository`.
 
 1. Open a terminal in your checkout of this repository.
-2. Put the token in the environment of that terminal by entering the following command. Paste the token and press Enter:
+2. Put the tokens in the environment of that terminal by entering the following commands. Paste each token and press Enter. Skip the second command if you have no separate Copilot token:
 
    ```bash
    read -rs GH_TOKEN && export GH_TOKEN
+   read -rs COPILOT_GITHUB_TOKEN && export COPILOT_GITHUB_TOKEN
    ```
 
    > [!NOTE]
-   > `read -rs` keeps it out of your shell history and off the screen. Nothing else is needed: the token disappears when you close the terminal.
+   > `read -rs` keeps them out of your shell history and off the screen. Nothing else is needed: the tokens disappear when you close the terminal. Never put a token in the arguments of `run.sh`: it refuses them.
 3. Start Copilot on the repository in a container:
 
    ```bash
@@ -68,7 +71,7 @@ Example: work on this repository, `kunman93/ai-template-repository`.
    ```
 
    > [!NOTE]
-   > The repository argument is the one the container clones and works on. Pass any `<owner/repo>` that your token can read. Type `/exit` to leave; the container is removed when you leave.
+   > The repository argument is the one the container clones and works on. Pass any `<owner/repo>` that your `GH_TOKEN` can read. Type `/exit` to leave; the container is removed when you leave.
 4. Copilot works on the clone inside the container. Your checkout is untouched.
 
 For one prompt without the interactive session, put the Copilot arguments after `--`: `agent-container/run.sh kunman93/ai-template-repository -- -p "<prompt>"`.
@@ -78,7 +81,7 @@ For one prompt without the interactive session, put the Copilot arguments after 
 
 ### Copy a run directory out
 
-Without `--keep`, the container is removed when `run.sh` ends. With `agent-container/run.sh --keep <name> <owner/repo>`, it stays running under `<name>` until you remove it with `<engine> rm -f <name>`, and it keeps the token inside until then.
+Without `--keep`, the container is removed when `run.sh` ends. With `agent-container/run.sh --keep <name> <owner/repo>`, it stays running under `<name>` until you remove it with `<engine> rm -f <name>`, and it keeps the tokens inside until then.
 
 `<engine> cp <name>:/home/node/work <dest>` copies the clone out of it. Copilot wrote everything in that copy, so it can hold files that act on your host. Treat it as untrusted data:
 
@@ -91,7 +94,7 @@ Without `--keep`, the container is removed when `run.sh` ends. With `agent-conta
 
 ### Leftover containers
 
-`run.sh` removes its container when it ends, also on Ctrl-C, SIGTERM and SIGHUP. SIGKILL cannot be trapped, so a killed `run.sh` without `--keep` leaves a container that still holds the token.
+`run.sh` removes its container when it ends, also on Ctrl-C, SIGTERM and SIGHUP. SIGKILL cannot be trapped, so a killed `run.sh` without `--keep` leaves a container that still holds the tokens.
 
 1. Check that no `run.sh` is still running: `pgrep -af 'run\.sh'` prints nothing.
 2. List the leftovers: `<engine> ps -a --filter label=agent-container=run`.

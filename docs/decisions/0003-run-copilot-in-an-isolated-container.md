@@ -13,7 +13,7 @@ holds for the agent runs of the evals in [ADR 0002](0002-evaluate-skills-with-ev
 execute in an isolated container (Story #32).
 
 How does this repository run Copilot with full permissions, for a developer and for the eval runner, so that it sees no
-host file or credential except one token that the caller passes in?
+host file or credential except up to two tokens that the caller passes in?
 
 ## Decision Drivers
 
@@ -42,7 +42,9 @@ names, needs only an engine that most developers have, and can be tested in CI.
 - The image pins Node and the Copilot CLI by digest and installs the OpenSpec CLI at the version of
   `.openspec-version`. Renovate updates both images.
 - The container mounts no host path, drops all capabilities, sets `no-new-privileges` and gets no engine socket. It
-  clones the repository inside with the token that `run.sh` takes from `GH_TOKEN`. Changes leave by `git push`.
+  clones the repository inside with the token that `run.sh` takes from `GH_TOKEN`. Changes leave by `git push`. An
+  optional second token, `COPILOT_GITHUB_TOKEN`, lets Copilot run when `GH_TOKEN` has no "Copilot Requests", which
+  GitHub grants only with read-only access to public repositories. Git and `gh` use only `GH_TOKEN`.
 - Podman is preferred, because an escape then lands as the host user and there is no daemon socket. Podman runs without
   the host's proxy variables and environment, and Docker has its injected proxy variables set empty.
 - `--keep <name>` keeps the container, and `--attach <name>` runs further phases in it, so a session carries over with
@@ -69,11 +71,12 @@ The container shares the host's kernel and mounts no host path. What it stops:
   change can add `--pids-limit` and `--memory`.
 - **The user's engine configuration:** a Podman `containers.conf` with mounts exposes host files. The isolation holds
   for the engine's default configuration, and the smoke test fails on a mount that `inspect` lists.
-- **The token is readable by the agent:** it can print or commit it. No mechanism inside the container prevents that.
-  A fine-grained token limited to the needed repositories with a short expiry limits the damage, and GitHub push
-  protection blocks known token formats.
-- **The token shows in `inspect`:** `<engine> inspect` shows it while the container exists. Only the host user can run
-  it. A container whose `run.sh` got SIGKILL keeps running with the token; its label makes it findable.
+- **The tokens are readable by the agent:** it can print or commit them. No mechanism inside the container prevents
+  that. A fine-grained token limited to the needed repositories with a short expiry limits the damage, and GitHub push
+  protection blocks known token formats. The Copilot token cannot be limited to repositories, so it gets no other
+  permission.
+- **The tokens show in `inspect`:** `<engine> inspect` shows them while the container exists. Only the host user can run
+  it. A container whose `run.sh` got SIGKILL keeps running with the tokens; its label makes it findable.
 - **The copied run directory is untrusted:** the agent controls its `.git`, symlinks and editor files. A `git` command
   or an editor on the host, or a reader that follows a symlink, could run its code or read host files. Read the git
   state with `run.sh --attach <name> --exec` inside the container. The eval runner (#120) owns a safe copy-out.
@@ -93,9 +96,9 @@ The container shares the host's kernel and mounts no host path. What it stops:
 ### Confirmation
 
 `agent-container/smoke-test.sh` checks mounts, a planted host file, SSH and `gh` credentials, sockets, capabilities, the
-clone, the OpenSpec version, the token at rest and in the output, `--attach`, and the proxy and environment leaks. The
-workflow `.github/workflows/agent-container.yml` runs it on Podman and Docker for every pull request that changes the
-container. Each check was shown to fail when its isolation is broken on purpose.
+clone, the OpenSpec version, the tokens at rest and in the output, a token passed as an argument, `--attach`, and the
+proxy and environment leaks. The workflow `.github/workflows/agent-container.yml` runs it on Podman and Docker for every
+pull request that changes the container. Each check was shown to fail when its isolation is broken on purpose.
 
 ## Pros and Cons of the Options
 
