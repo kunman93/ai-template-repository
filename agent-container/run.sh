@@ -45,7 +45,7 @@ while (($#)); do
     *) [[ -z $repo ]] || usage; repo=$1; shift ;;
   esac
 done
-phase_args=("$@")
+forwarded_args=("$@")
 
 if [[ -n $attach_name ]]; then
   [[ -z $repo && -z $keep_name ]] || usage
@@ -54,7 +54,7 @@ else
   [[ $repo =~ ^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$ ]] || die "repository must be <owner/repo>, got: $repo"
   [[ -n ${GH_TOKEN:-} ]] || die "GH_TOKEN is not set or empty"
 fi
-if $exec_mode && ((${#phase_args[@]} == 0)); then
+if $exec_mode && ((${#forwarded_args[@]} == 0)); then
   usage
 fi
 if [[ -n $keep_name ]]; then
@@ -85,18 +85,18 @@ run_in_background() {
   return "$status"
 }
 
-run_phase() {
-  local name=$1 phase_repo=$2
-  local exec_args=(exec -i -w "$work_dir/${phase_repo#*/}")
-  local command=(copilot --allow-all ${phase_args[@]+"${phase_args[@]}"})
+run_in_container() {
+  local container_name=$1 container_repo=$2
+  local exec_args=(exec -i -w "$work_dir/${container_repo#*/}")
+  local command=(copilot --allow-all ${forwarded_args[@]+"${forwarded_args[@]}"})
   if $exec_mode; then
-    command=(${phase_args[@]+"${phase_args[@]}"})
+    command=(${forwarded_args[@]+"${forwarded_args[@]}"})
   fi
   if [[ -t 0 && -t 1 ]]; then
     exec_args+=(-t)
-    "$engine" "${exec_args[@]}" "$name" "${command[@]}"
+    "$engine" "${exec_args[@]}" "$container_name" "${command[@]}"
   else
-    run_in_background "$engine" "${exec_args[@]}" "$name" "${command[@]}"
+    run_in_background "$engine" "${exec_args[@]}" "$container_name" "${command[@]}"
   fi
 }
 
@@ -104,11 +104,12 @@ if [[ -n $attach_name ]]; then
   inspected=$("$engine" container inspect --format \
     '{{.State.Running}}|{{index .Config.Labels "agent-container"}}|{{index .Config.Labels "agent-container.repo"}}' \
     "$attach_name" 2>/dev/null) || die "no container named $attach_name"
-  IFS='|' read -r running kind attach_repo <<<"$inspected"
+  # IFS is Bash's field separator: read splits the inspect output at the '|'.
+  IFS='|' read -r running kind container_repo <<<"$inspected"
   [[ $running == true ]] || die "container $attach_name is not running"
   [[ $kind == kept ]] || die "container $attach_name lacks the label agent-container=kept"
-  [[ -n $attach_repo ]] || die "container $attach_name lacks the label agent-container.repo"
-  run_phase "$attach_name" "$attach_repo"
+  [[ -n $container_repo ]] || die "container $attach_name lacks the label agent-container.repo"
+  run_in_container "$attach_name" "$container_repo"
   exit $?
 fi
 
@@ -117,7 +118,7 @@ if [[ -n $keep_name ]] && "$engine" container inspect "$keep_name" >/dev/null 2>
 fi
 
 attempt=$(od -An -N8 -tx1 /dev/urandom | tr -d ' \n')
-name=${keep_name:-agent-container-$attempt}
+container_name=${keep_name:-agent-container-$attempt}
 cleanup_armed=true
 
 # shellcheck disable=SC2329 # invoked by the EXIT trap
@@ -163,7 +164,7 @@ iid_file=$(mktemp)
 image_id=$(<"$iid_file")
 rm -f "$build_log" "$iid_file"
 
-run_args=(run --detach --name "$name"
+run_args=(run --detach --name "$container_name"
   --cap-drop=ALL --security-opt=no-new-privileges
   --label "agent-container=$([[ -n $keep_name ]] && echo kept || echo run)"
   --label "agent-container.repo=$repo"
@@ -186,10 +187,10 @@ fi
 "$engine" "${run_args[@]}" "$image_id" >/dev/null
 
 log "preparing the clone of $repo in the container"
-run_in_background "$engine" exec -w "$work_dir" "$name" prepare.sh "$repo" </dev/null
+run_in_background "$engine" exec -w "$work_dir" "$container_name" prepare.sh "$repo" </dev/null
 if [[ -n $keep_name ]]; then
   cleanup_armed=false
-  log "the container $name is kept: remove it with '$engine rm -f $name'"
+  log "the container $container_name is kept: remove it with '$engine rm -f $container_name'"
 fi
 
 if $exec_mode; then
@@ -198,5 +199,5 @@ else
   log "starting Copilot"
 fi
 status=0
-run_phase "$name" "$repo" || status=$?
+run_in_container "$container_name" "$repo" || status=$?
 exit "$status"
