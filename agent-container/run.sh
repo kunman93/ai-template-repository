@@ -131,9 +131,21 @@ trap 'exit 130' INT
 trap 'exit 143' TERM
 trap 'exit 129' HUP
 
+proxy_vars=(HTTP_PROXY HTTPS_PROXY FTP_PROXY NO_PROXY ALL_PROXY http_proxy https_proxy ftp_proxy no_proxy all_proxy)
+# The build runs third-party install scripts, so it gets no host proxy either: Podman forwards the proxy variables
+# by default, and Docker passes the proxies of ~/.docker/config.json unless a build argument sets them.
+build_args=()
+if [[ $(basename "$engine") == podman ]]; then
+  build_args+=(--http-proxy=false)
+else
+  for proxy in "${proxy_vars[@]}"; do
+    build_args+=(--build-arg "$proxy=")
+  done
+fi
+
 build_log=$(mktemp)
 iid_file=$(mktemp)
-"$engine" build --quiet -f "$script_dir/Containerfile" --iidfile "$iid_file" \
+"$engine" build --quiet -f "$script_dir/Containerfile" --iidfile "$iid_file" "${build_args[@]}" \
   --build-arg "OPENSPEC_VERSION=$(<"$script_dir/../.openspec-version")" \
   -t "$image" "$script_dir" >"$build_log" 2>&1 || { cat "$build_log" >&2; rm -f "$build_log" "$iid_file"; die "image build failed"; }
 # The tag is shared by concurrent starts, so everything below uses the ID of the image this start built.
@@ -154,7 +166,7 @@ if [[ $(basename "$engine") == podman ]]; then
     [[ -n $image_env ]] && run_args+=(-e "$image_env")
   done < <("$engine" image inspect --format '{{range .Config.Env}}{{println .}}{{end}}' "$image_id")
 else
-  for proxy in HTTP_PROXY HTTPS_PROXY FTP_PROXY NO_PROXY ALL_PROXY http_proxy https_proxy ftp_proxy no_proxy all_proxy; do
+  for proxy in "${proxy_vars[@]}"; do
     run_args+=(-e "$proxy=")
   done
 fi
