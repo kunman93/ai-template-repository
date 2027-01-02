@@ -146,7 +146,10 @@ pass "--attach sees the kept clone"
 proxy_url=http://user:$sentinel@proxy.invalid:3128
 if [[ $(basename "$engine") == docker ]]; then
   # The copied config is replaced, so pin the active context: DOCKER_CONTEXT overrides its currentContext.
-  if docker_context=$(docker context show 2>/dev/null); then export DOCKER_CONTEXT=$docker_context; fi
+  # Not with DOCKER_HOST set: DOCKER_CONTEXT would override it and point the test at another daemon.
+  if [[ -z ${DOCKER_HOST:-} ]] && docker_context=$(docker context show 2>/dev/null); then
+    export DOCKER_CONTEXT=$docker_context
+  fi
   docker_config=${DOCKER_CONFIG:-$HOME/.docker}
   mkdir -p "$tmp_dir/docker"
   [[ -d $docker_config ]] && cp -R "$docker_config/." "$tmp_dir/docker/" 2>/dev/null || true
