@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 # Proves the isolation of agent-container/run.sh. Needs GH_TOKEN (read access to the repository) and a container engine.
+# CI holds no Copilot token and the test does not run Copilot, so it makes up a COPILOT_GITHUB_TOKEN.
 # Usage: smoke-test.sh [<owner/repo>]   (default: the repository of the origin remote)
 set -euo pipefail
 
@@ -17,6 +18,7 @@ fi
 export CONTAINER_ENGINE=$engine
 
 suffix=$(od -An -N6 -tx1 /dev/urandom | tr -d ' \n')
+fake_copilot_token=github_pat_fake_copilot_$suffix
 name=agent-container-smoke-$suffix
 planted=.agent-container-smoke-$suffix
 planted_path=$HOME/$planted
@@ -84,41 +86,52 @@ pass "the clone has a commit"
 [ "$(openspec --version)" = "$OPENSPEC_EXPECTED" ] || fail "openspec version is $OPENSPEC_EXPECTED"
 pass "openspec version is $OPENSPEC_EXPECTED"
 
-holders=$(grep -rlFf <(printf '%s\n' "$GH_TOKEN") "$PWD" "$HOME" --exclude-dir=.npm-global 2>/dev/null || true)
-[ -z "$holders" ] || fail "the token is in no file of the clone or the home directory" $holders
-pass "the token is in no file of the clone or the home directory"
+[ -n "${COPILOT_GITHUB_TOKEN:-}" ] || fail "COPILOT_GITHUB_TOKEN reaches the container"
+pass "COPILOT_GITHUB_TOKEN reaches the container"
+
+holders=$(grep -rlFf <(printf '%s\n' "$GH_TOKEN" "$COPILOT_GITHUB_TOKEN") "$PWD" "$HOME" --exclude-dir=.npm-global 2>/dev/null || true)
+[ -z "$holders" ] || fail "no token is in a file of the clone or the home directory" $holders
+pass "no token is in a file of the clone or the home directory"
 CHECKS
 )
 
 output=$(
-  "$run_sh" --keep "$name" --exec "$repo" -- env PLANTED="$planted" OPENSPEC_EXPECTED="$openspec_version" \
+  COPILOT_GITHUB_TOKEN=$fake_copilot_token "$run_sh" --keep "$name" --exec "$repo" -- env PLANTED="$planted" OPENSPEC_EXPECTED="$openspec_version" \
     bash -c "touch marker; $in_container_checks" 2>&1
 ) || status=$?
-masked_output=${output//"$GH_TOKEN"/<token>}
+mask() { local text=${1//"$GH_TOKEN"/<token>}; echo "${text//"$fake_copilot_token"/<copilot token>}"; }
+masked_output=$(mask "$output")
 if [[ ${status:-0} -ne 0 ]]; then
   echo "$masked_output" >&2
   FAIL_CODE=${status} fail "in-container checks"
 fi
 echo "$masked_output" | grep -E '^(ok|FAIL|     )' || true
 
-if [[ $output == *"$GH_TOKEN"* ]]; then
-  fail "the token is not in run.sh's output"
+if [[ $output == *"$GH_TOKEN"* || $output == *"$fake_copilot_token"* ]]; then
+  fail "no token is in run.sh's output"
 fi
-pass "the token is not in run.sh's output"
+pass "no token is in run.sh's output"
 
 # A fake token, so the real one never reaches a command line, and no engine, so a broken guard starts no container.
 fake_token=github_pat_fake_$suffix
-misuse() { GH_TOKEN=$fake_token CONTAINER_ENGINE=/nonexistent/podman "$run_sh" "$@" 2>&1 </dev/null; }
+misuse() {
+  GH_TOKEN=$fake_token COPILOT_GITHUB_TOKEN=$fake_copilot_token CONTAINER_ENGINE=/nonexistent/podman \
+    "$run_sh" "$@" 2>&1 </dev/null
+}
 misuse_output=$(
   misuse "$fake_token"
   misuse "owner/$fake_token"
   misuse --keep "$fake_token" "$repo"
   misuse --attach "$fake_token" --exec -- true
+  misuse "$fake_copilot_token"
+  misuse --keep "$fake_copilot_token" "$repo"
+  misuse --attach "$fake_copilot_token" --exec -- true
 ) || true
-if [[ $(grep -c 'the token was passed as an argument' <<<"$misuse_output") != 4 || $misuse_output == *"$fake_token"* ]]; then
-  fail "run.sh refuses the token as an argument" "$misuse_output"
+refusals=$(grep -c 'a token was passed as an argument' <<<"$misuse_output" || true)
+if [[ $refusals != 7 || $misuse_output == *"$fake_token"* || $misuse_output == *"$fake_copilot_token"* ]]; then
+  fail "run.sh refuses a token as an argument" "$misuse_output"
 fi
-pass "run.sh refuses the token as an argument"
+pass "run.sh refuses a token as an argument"
 
 mounts=$("$engine" inspect --format '{{range .Mounts}}{{.Source}}:{{.Destination}} {{end}}' "$name")
 [[ -z ${mounts// /} ]] || fail "$engine inspect lists no mount" "$mounts"
@@ -145,12 +158,16 @@ else
   export CONTAINERS_CONF_OVERRIDE=$tmp_dir/containers.conf
 fi
 proxy_output=$(
-  HTTP_PROXY=$proxy_url HTTPS_PROXY=$proxy_url http_proxy=$proxy_url https_proxy=$proxy_url \
+  COPILOT_GITHUB_TOKEN='' HTTP_PROXY=$proxy_url HTTPS_PROXY=$proxy_url http_proxy=$proxy_url https_proxy=$proxy_url \
     "$run_sh" --keep "$name-proxy" --exec "$repo" -- env 2>&1
-) || fail "the start works with proxy settings on the host" "${proxy_output//"$GH_TOKEN"/<token>}"
+) || fail "the start works with proxy settings on the host" "$(mask "$proxy_output")"
 if grep -qF -- "$sentinel" <<<"$proxy_output"; then
   fail "no host proxy setting reaches the container"
 fi
 pass "no host proxy setting reaches the container"
+if grep -q '^COPILOT_GITHUB_TOKEN' <<<"$proxy_output"; then
+  fail "an empty COPILOT_GITHUB_TOKEN is not passed into the container"
+fi
+pass "an empty COPILOT_GITHUB_TOKEN is not passed into the container"
 
 echo "smoke test passed on $engine"

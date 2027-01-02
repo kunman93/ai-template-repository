@@ -73,7 +73,7 @@
   on a new branch gets the token user's name and noreply email and that the push succeeds (scenarios "Agent commits
   and pushes" and "Developer gets the agent's work"). Fetch the branch on the host, check that no container of the run
   remains, and delete the branch
-- [ ] 2.5 Extend `smoke-test.sh` as design.md describes: a random fake `COPILOT_GITHUB_TOKEN` that must reach the
+- [x] 2.5 Extend `smoke-test.sh` as design.md describes: a random fake `COPILOT_GITHUB_TOKEN` that must reach the
   container and be in no file and not in the output, and a misuse case for it. Break it on purpose on both engines
   and verify that the smoke test fails without printing either token: drop the `-e COPILOT_GITHUB_TOKEN`; pass it
   even when empty; drop its argument refusal; print it; write it into `~/.gitconfig`. Revert each break, then run
