@@ -96,10 +96,13 @@
 - `run.sh [--keep <name>] [--exec] <owner/repo> [-- <args>]` and `run.sh --attach <name> [--exec] [-- <args>]` on the
   host.
 - A start:
-  1. Fails fast when the repository is missing, `GH_TOKEN` is empty, no engine is found, or with `--keep` a container of
-     that name exists, so the trap of step 5 only ever removes the container this start created.
+  1. Fails fast when the repository, `--keep` or `--attach` argument contains the token (before any message echoes it
+     or an engine sees it), when the repository is missing, `GH_TOKEN` is empty, no engine is found, or with `--keep` a
+     container of that name exists, so the trap of step 5 only ever removes the container this start created.
   2. Picks the engine: `CONTAINER_ENGINE`, else `podman`, else `docker`.
-  3. Builds the image from `agent-container/` with the OpenSpec version as build argument. The build is cached.
+  3. Builds the image from `agent-container/` with the OpenSpec version as build argument. The build is cached. It
+     writes the image ID with `--iidfile`, and the later steps use that ID instead of the tag, because a concurrent
+     start can move the shared tag.
   4. Starts the container detached, with `sleep infinity` as its command under the image's `tini`, `--cap-drop=ALL`,
      `--security-opt=no-new-privileges`, `-e GH_TOKEN` (by name, so the value is not in the process list or shell
      history), the labels `agent-container=kept` with `--keep` or `agent-container=run` without, and
@@ -198,11 +201,14 @@
   unrelated container and the README can name the prefix for a smoke test that got SIGKILL. The trap also removes the
   temporary files. It runs with `--keep`, then runs a second command with `--attach` and checks that it sees a marker file
   the first one wrote in the clone. It searches the captured output for the token as above. `<engine> logs` holds only
-  the output of PID 1 (`sleep`), so it is not searched.
+  the output of PID 1 (`sleep`), so it is not searched. With a fake token, so the real one stays off every command
+  line, it also passes the token as the repository (alone and as `owner/<token>`), `--keep` and `--attach` argument, and
+  checks that `run.sh` refuses each one without printing it.
 - The proxy start: after the first start has built the image, the host side runs one more short start whose only check
   is the sentinel. For it, it sets `HTTP_PROXY`, `HTTPS_PROXY` and their lower-case forms to a URL with a random
   sentinel password. On Docker it points `DOCKER_CONFIG` at a temporary copy of the user's Docker configuration
-  directory (so the context stays the same) whose `config.json` adds the same proxies. On Podman it points
+  directory whose `config.json` is replaced by one with only the same proxies. The replaced file drops the
+  `currentContext`, so the script pins the active context with `DOCKER_CONTEXT`. On Podman it points
   `CONTAINERS_CONF_OVERRIDE` at a temporary `containers.conf` with `env_host = true` and the sentinel in `env`. The
   temporary files are removed by the `EXIT` trap, because the Docker copy can hold registry credentials. The image is
   cached by then, so the fake proxy does not reach the build. The implementation confirms on both engines that this
