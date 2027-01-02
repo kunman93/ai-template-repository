@@ -46,8 +46,8 @@
   design.md's smoke test does. If the token is found, the task fails: stop and tell the user. Remove the container. If
   the CLI cannot resume on another model, tell the user, because ADR 0002 then needs a revision in #120
 - [ ] 1.6 In `run.sh`, pass `COPILOT_GITHUB_TOKEN` into the container by name when it is set and not empty, and refuse
-  a repository, `--keep` or `--attach` argument that contains it, as for `GH_TOKEN`. Verify the scenario "Token passed
-  as an argument" for both tokens
+  a repository, `--keep` or `--attach` argument that contains it, as for `GH_TOKEN`. Name both tokens in the usage
+  text. Verify the scenarios "Token passed as an argument" for both tokens and "No separate Copilot token"
 
 ## 2. Smoke tests
 
@@ -74,10 +74,11 @@
   and pushes" and "Developer gets the agent's work"). Fetch the branch on the host, check that no container of the run
   remains, and delete the branch
 - [ ] 2.5 Extend `smoke-test.sh` as design.md describes: a random fake `COPILOT_GITHUB_TOKEN` that must reach the
-  container and be in no file and not in the output, and a misuse case for it. Break it on purpose on both engines and
-  verify that the smoke test fails without printing either token: drop the `-e COPILOT_GITHUB_TOKEN`; print it; write
-  it into `~/.gitconfig`. Revert each break, then run `smoke-test.sh` 10 times on each engine and verify that every
-  run passes (scenarios "Token in the output" and "Token at rest")
+  container and be in no file and not in the output, and a misuse case for it. Break it on purpose on both engines
+  and verify that the smoke test fails without printing either token: drop the `-e COPILOT_GITHUB_TOKEN`; pass it
+  even when empty; drop its argument refusal; print it; write it into `~/.gitconfig`. Revert each break, then run
+  `smoke-test.sh` 10 times on each engine and verify that every run passes (scenarios "Token in the output" and
+  "Token at rest")
 - [ ] 2.6 Ask the user for a `GH_TOKEN` that can write to the eval sandbox without "Copilot Requests" and a
   `COPILOT_GITHUB_TOKEN` with only "Copilot Requests". Run a `-p` phase with `--keep` in which Copilot commits on a
   new branch and pushes it. Verify the scenario "Copilot with a separate token", and "Token in Copilot's state" for

@@ -172,9 +172,9 @@
      the name is empty, and `user.email` to `<id>+<login>@users.noreply.github.com`. A GitHub Actions token cannot read
      its user, so the identity stays unset and a commit fails loudly.
   3. Clones `https://github.com/<owner/repo>.git` into the run directory, with no token in the URL.
-- `GH_TOKEN` is the only variable taken from the host. Copilot falls back to it, so a second variable for the same value is not
-  needed. The proxy settings of step 4 are cleared, so a host that needs a proxy to reach GitHub is not supported:
-  the clone fails loudly.
+- `GH_TOKEN` and, when set and not empty, `COPILOT_GITHUB_TOKEN` are the only variables taken from the host. Copilot
+  reads `COPILOT_GITHUB_TOKEN` first and falls back to `GH_TOKEN`. The proxy settings of step 4 are cleared, so a host
+  that needs a proxy to reach GitHub is not supported: the clone fails loudly.
 
 ### Smoke tests through `run.sh --exec`
 
@@ -212,8 +212,9 @@
   the output of PID 1 (`sleep`), so it is not searched. With a fake token, so the real one stays off every command
   line, it also passes the token as the repository (alone and as `owner/<token>`), `--keep` and `--attach` argument, and
   a fake Copilot token as the repository, and checks that `run.sh` refuses each one without printing it.
-- The proxy start: after the first start has built the image, the host side runs one more short start whose only check
-  is the sentinel. For it, it sets `HTTP_PROXY`, `HTTPS_PROXY` and their lower-case forms to a URL with a random
+- The proxy start: after the first start has built the image, the host side runs one more short start whose only
+  checks are the sentinel and that `COPILOT_GITHUB_TOKEN`, which it sets to empty for this start, is not set in the
+  container. For it, it sets `HTTP_PROXY`, `HTTPS_PROXY` and their lower-case forms to a URL with a random
   sentinel password. On Docker it points `DOCKER_CONFIG` at a temporary copy of the user's Docker configuration
   directory whose `config.json` is replaced by one with only the same proxies. The replaced file drops the
   `currentContext`, so the script pins the active context with `DOCKER_CONTEXT`. On Podman it points
@@ -248,6 +249,9 @@
 - [Rootful Docker: an escape lands as root] → `run.sh` prefers Podman, and the README says so.
 - [Open egress: the agent can send the token or the clone anywhere] → A fine-grained token limited to the needed
   repositories and a short expiry. ADR 0002 detects a run that wanders off.
+- [The Copilot token cannot be limited to repositories: "Copilot Requests" needs "Public repositories" access] → It gets
+  no other permission and a short expiry, so a leak spends the user's Copilot requests and reads public repositories,
+  nothing more. A run without it passes only `GH_TOKEN`.
 - [The agent can read the token and print it or commit it] → No mechanism inside the container can prevent this. The
   token's scope and expiry limit the damage, and GitHub push protection blocks known token formats in a push.
 - [An engine API or other service on the host's network accepts requests without authentication] → Open egress reaches
@@ -272,10 +276,10 @@
   one by its name.
 - [A Copilot CLI update starts writing the token into `~/.copilot`] → A host test of Copilot CLI 1.0.129 with
   `GH_TOKEN`, a fresh `COPILOT_HOME` and a shell command whose output holds no token found the token in none of its
-  files. The token the agent itself prints ends up in the session state; that is the risk above, not this one. Task
-  1.5 repeats it in the container and fails the change if the token is found. The CI smoke test cannot run Copilot, so
-  a Renovate bump of the Copilot image is checked by the eval runner (#120), which can search `~/.copilot` before
-  every copy-out.
+  files. The token the agent itself prints ends up in the session state; that is the risk above, not this one. Tasks 1.5
+  and 2.6 (with both tokens) repeat it in the container and fail the change if a token is found. The CI smoke test
+  cannot run Copilot, so a Renovate bump of the Copilot image is checked by the eval runner (#120), which can search
+  `~/.copilot` before every copy-out.
 - [Copilot asks to trust the folder on first start, which an empty `~/.copilot` makes every start] → The
   implementation checks it and, if needed, preseeds the trusted folder in the image.
 - [The CI smoke test does not test Copilot or a push] → The hand verification covers both once, including a resumed

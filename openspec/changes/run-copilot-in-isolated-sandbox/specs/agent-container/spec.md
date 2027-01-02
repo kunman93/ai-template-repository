@@ -170,16 +170,16 @@ write either token to a file in the clone or the home directory. What the agent 
 
 ### Requirement: A token passed as an argument is refused
 
-`run.sh` SHALL refuse a repository, `--keep` or `--attach` argument that contains the value of `GH_TOKEN` or
+`run.sh` SHALL refuse a repository, `--keep` or `--attach` argument that contains the non-empty value of `GH_TOKEN` or
 `COPILOT_GITHUB_TOKEN`, before it prints a message that echoes the argument or calls the engine.
 
 #### Scenario: Token passed as an argument
 
-- **WHEN** the repository, `--keep` or `--attach` argument of `run.sh` contains the value of `GH_TOKEN` or
-  `COPILOT_GITHUB_TOKEN`
+- **WHEN** the repository, `--keep` or `--attach` argument of `run.sh` contains the non-empty value of `GH_TOKEN`
+  or `COPILOT_GITHUB_TOKEN`
 - **THEN** `run.sh` exits non-zero without printing the token, and no container is started
 
-### Requirement: Git and gh authenticate with the token
+### Requirement: Git, gh and Copilot authenticate with the passed tokens
 
 Inside the container, `git` over HTTPS and `gh` SHALL authenticate with `GH_TOKEN`. Copilot CLI SHALL authenticate with
 `COPILOT_GITHUB_TOKEN` when it is passed, else with `GH_TOKEN`. When `GH_TOKEN`
@@ -189,14 +189,21 @@ author.
 
 #### Scenario: Agent commits and pushes
 
-- **WHEN** Copilot in the container commits on a new branch and pushes it with a token that can write to the repository
-- **THEN** the push succeeds and the commit's author is the token's GitHub user
+- **WHEN** Copilot in the container commits on a new branch and pushes it, with a `GH_TOKEN` that can write to the
+  repository
+- **THEN** the push succeeds with `GH_TOKEN` and the commit's author is `GH_TOKEN`'s GitHub user
 
 #### Scenario: Copilot with a separate token
 
 - **WHEN** `run.sh` starts with a `GH_TOKEN` that can write to the repository but has no "Copilot Requests" and a
   `COPILOT_GITHUB_TOKEN` that has only "Copilot Requests"
-- **THEN** Copilot runs in the container, and a commit it makes on a new branch pushes with `GH_TOKEN`
+- **THEN** Copilot runs in the container with `COPILOT_GITHUB_TOKEN`, and a commit it makes on a new branch pushes
+  with `GH_TOKEN`
+
+#### Scenario: No separate Copilot token
+
+- **WHEN** `run.sh` starts with `COPILOT_GITHUB_TOKEN` unset or empty
+- **THEN** the container has no `COPILOT_GITHUB_TOKEN`, so Copilot falls back to `GH_TOKEN`
 
 #### Scenario: Token cannot read its user
 
