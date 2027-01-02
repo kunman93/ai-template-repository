@@ -3,7 +3,7 @@
 ## Purpose
 
 Lets a developer or the eval runner run Copilot CLI with full permissions in an isolated container that sees no host
-file or credential except the token passed in at start, so a wrong command cannot reach the rest of the machine.
+file or credential except the tokens passed in at start, so a wrong command cannot reach the rest of the machine.
 
 ## ADDED Requirements
 
@@ -17,9 +17,9 @@ its security boundary, its known limits and when to revisit the choice.
 
 - **WHEN** a reader opens ADR 0003
 - **THEN** it states that the container shares the host kernel and mounts no host path, and lists the known limits:
-  kernel escapes, open egress (including an engine API that the host exposes on the network without authentication and
-  a cloud metadata endpoint that the container can reach), no process, memory or disk limit, engine configuration that
-  the user sets, a token the agent can read, the token shown by `inspect` while the container exists, and a copied run
+  kernel escapes, open egress (including an engine API that the host exposes on the network without authentication and a
+  cloud metadata endpoint that the container can reach), no process, memory or disk limit, engine configuration that the
+  user sets, the tokens the agent can read, the tokens shown by `inspect` while the container exists, and a copied run
   directory whose `.git`, symlinks and files the agent controls
 
 #### Scenario: Reader asks why not a VM
@@ -111,9 +111,9 @@ The container SHALL mount no host path: it SHALL have no mount but the engine's 
 
 ### Requirement: The container gets no host settings
 
-The container SHALL get no variable from the host's environment or the user's engine configuration except `GH_TOKEN`,
-so no proxy setting, which can hold a proxy password, reaches it. The engines' own fixed variables, such as `HOSTNAME`
-and `TERM`, are allowed.
+The container SHALL get no variable from the host's environment or the user's engine configuration except `GH_TOKEN` and
+`COPILOT_GITHUB_TOKEN`, so no proxy setting, which can hold a proxy password, reaches it. The engines' own fixed
+variables, such as `HOSTNAME` and `TERM`, are allowed.
 
 #### Scenario: Host has proxy settings with a password
 
@@ -142,35 +142,47 @@ with all default capabilities dropped and with `no-new-privileges` set.
 
 ### Requirement: The token is passed in at start only
 
-`run.sh` SHALL read the token from `GH_TOKEN` in the caller's environment and pass it into the container as an
-environment variable by name, never as a command-line argument. It SHALL NOT read the host's `gh` login and SHALL NOT
-print the token. Neither `run.sh`, the container setup nor the Copilot CLI version that the image pins SHALL write the
-token to a file in the clone or the home directory. What the agent itself outputs is a known limit (see ADR 0003).
+`run.sh` SHALL read the token from the caller's `GH_TOKEN` and, when set and not empty, a Copilot token from
+`COPILOT_GITHUB_TOKEN`, and pass each into the container by name, never as a command-line argument. It SHALL NOT read
+the host's `gh` login or print either token. Neither `run.sh`, the container setup nor the pinned Copilot CLI SHALL
+write either token to a file in the clone or the home directory. What the agent outputs is a known limit (ADR 0003).
 
 #### Scenario: Token in the output
 
-- **WHEN** `run.sh` runs with a token
-- **THEN** the token does not appear in its output
+- **WHEN** `run.sh` runs with `GH_TOKEN` and `COPILOT_GITHUB_TOKEN`
+- **THEN** neither token appears in its output
 
 #### Scenario: Token at rest
 
 - **WHEN** the container has cloned the repository
-- **THEN** the token appears in no file of the clone, including `.git/config`, and in none of `~/.gitconfig`,
+- **THEN** neither token appears in a file of the clone, including `.git/config`, or in `~/.gitconfig`,
   `~/.git-credentials` and `~/.config/gh`
 
 #### Scenario: Token in Copilot's state
 
 - **WHEN** Copilot has run a phase in the container that runs `git status`, a command whose output holds no token
-- **THEN** the token appears in no file under `~/.copilot`, including its logs and session state
+- **THEN** neither token appears in a file under `~/.copilot`, including its logs and session state
 
 #### Scenario: Host is signed in to gh
 
 - **WHEN** the host is signed in to `gh` and `GH_TOKEN` is empty
 - **THEN** `run.sh` stops as for a missing token and does not fall back to the host's login
 
+### Requirement: A token passed as an argument is refused
+
+`run.sh` SHALL refuse a repository, `--keep` or `--attach` argument that contains the value of `GH_TOKEN` or
+`COPILOT_GITHUB_TOKEN`, before it prints a message that echoes the argument or calls the engine.
+
+#### Scenario: Token passed as an argument
+
+- **WHEN** the repository, `--keep` or `--attach` argument of `run.sh` contains the value of `GH_TOKEN` or
+  `COPILOT_GITHUB_TOKEN`
+- **THEN** `run.sh` exits non-zero without printing the token, and no container is started
+
 ### Requirement: Git and gh authenticate with the token
 
-Inside the container, `git` over HTTPS, `gh` and Copilot CLI SHALL authenticate with the passed token. When the token
+Inside the container, `git` over HTTPS and `gh` SHALL authenticate with `GH_TOKEN`. Copilot CLI SHALL authenticate with
+`COPILOT_GITHUB_TOKEN` when it is passed, else with `GH_TOKEN`. When `GH_TOKEN`
 can read its GitHub user, commits SHALL get that user's name, or its login when the name is empty, and its noreply
 email. Otherwise no identity is set and `user.useConfigOnly` is true, so a commit fails instead of using a made-up
 author.
@@ -179,6 +191,12 @@ author.
 
 - **WHEN** Copilot in the container commits on a new branch and pushes it with a token that can write to the repository
 - **THEN** the push succeeds and the commit's author is the token's GitHub user
+
+#### Scenario: Copilot with a separate token
+
+- **WHEN** `run.sh` starts with a `GH_TOKEN` that can write to the repository but has no "Copilot Requests" and a
+  `COPILOT_GITHUB_TOKEN` that has only "Copilot Requests"
+- **THEN** Copilot runs in the container, and a commit it makes on a new branch pushes with `GH_TOKEN`
 
 #### Scenario: Token cannot read its user
 
@@ -311,7 +329,7 @@ otherwise Docker, with the same isolation on each.
 ### Requirement: Smoke tests prove the isolation
 
 `agent-container/smoke-test.sh` SHALL start the container through `run.sh` and fail when a requirement on host files,
-the engine socket, capabilities, host settings or the token does not hold, when the clone fails, when `<engine>
+the engine socket, capabilities, host settings or either token does not hold, when the clone fails, when `<engine>
 inspect` lists a mount, or when `--attach` misses the kept clone. It SHALL put no token on a command line and remove
 its container and temporary files also when a check fails.
 
@@ -343,8 +361,8 @@ its container and temporary files also when a check fails.
 ### Requirement: Smoke tests run on changes to the container
 
 A workflow SHALL run `smoke-test.sh` on Podman and on Docker for every pull request that changes `agent-container/`,
-`.openspec-version` or that workflow. It SHALL NOT be part of the required `ci` check, and it SHALL need no Copilot
-token.
+`.openspec-version` or that workflow. It SHALL NOT be part of the required `ci` check, and it SHALL need no real
+Copilot token.
 
 #### Scenario: Pull request changes run.sh
 
@@ -368,13 +386,13 @@ token.
 ### Requirement: The README documents the container
 
 `README.md` SHALL list `agent-container/` among the included files and describe the prerequisites, the fine-grained
-token and its permissions, how to start Copilot in the container interactively and non-interactively, and that a
-copied run directory is untrusted.
+tokens for the repository and for Copilot and their permissions, how to start Copilot in the container interactively and
+non-interactively, and that a copied run directory is untrusted.
 
 #### Scenario: Developer wants to start Copilot in the container
 
 - **WHEN** a developer reads `README.md`
-- **THEN** they find the engine prerequisite, which token to create, and the command to start Copilot in the container
+- **THEN** they find the engine prerequisite, which tokens to create, and the command to start Copilot in the container
 
 #### Scenario: Developer copies a run directory out
 

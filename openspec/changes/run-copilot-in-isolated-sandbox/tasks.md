@@ -45,6 +45,9 @@
   state", with a first phase whose shell commands print no token, by searching `~/.copilot` for the token as
   design.md's smoke test does. If the token is found, the task fails: stop and tell the user. Remove the container. If
   the CLI cannot resume on another model, tell the user, because ADR 0002 then needs a revision in #120
+- [ ] 1.6 In `run.sh`, pass `COPILOT_GITHUB_TOKEN` into the container by name when it is set and not empty, and refuse
+  a repository, `--keep` or `--attach` argument that contains it, as for `GH_TOKEN`. Verify the scenario "Token passed
+  as an argument" for both tokens
 
 ## 2. Smoke tests
 
@@ -70,6 +73,15 @@
   on a new branch gets the token user's name and noreply email and that the push succeeds (scenarios "Agent commits
   and pushes" and "Developer gets the agent's work"). Fetch the branch on the host, check that no container of the run
   remains, and delete the branch
+- [ ] 2.5 Extend `smoke-test.sh` as design.md describes: a random fake `COPILOT_GITHUB_TOKEN` that must reach the
+  container and be in no file and not in the output, and a misuse case for it. Break it on purpose on both engines and
+  verify that the smoke test fails without printing either token: drop the `-e COPILOT_GITHUB_TOKEN`; print it; write
+  it into `~/.gitconfig`. Revert each break, then run `smoke-test.sh` 10 times on each engine and verify that every
+  run passes (scenarios "Token in the output" and "Token at rest")
+- [ ] 2.6 Ask the user for a `GH_TOKEN` that can write to the eval sandbox without "Copilot Requests" and a
+  `COPILOT_GITHUB_TOKEN` with only "Copilot Requests". Run a `-p` phase with `--keep` in which Copilot commits on a
+  new branch and pushes it. Verify the scenario "Copilot with a separate token", and "Token in Copilot's state" for
+  both tokens by searching `~/.copilot` as design.md's smoke test does. Delete the branch and remove the container
 
 ## 3. CI and Renovate
 
@@ -104,3 +116,8 @@
   container images. Verify against the scenarios "Developer wants to start Copilot in the container" and "Developer
   copies a run directory out", and that every documented command runs as written
 - [x] 4.3 Run `openspec validate --all --strict` and verify that it passes
+- [ ] 4.4 Update ADR 0003 and `README.md` for the two tokens: the container holds up to two, the README tells how to
+  create each and how to export `COPILOT_GITHUB_TOKEN` like `GH_TOKEN`, and drops the advice that `GH_TOKEN` must be
+  the token that fits the run. Verify against the scenarios "Reader looks for the security boundary" and "Developer
+  wants to start Copilot in the container", and that every documented command runs as written
+- [ ] 4.5 Run `openspec validate --all --strict` and verify that it passes

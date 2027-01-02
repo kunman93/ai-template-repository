@@ -25,7 +25,9 @@ runner (#120) cannot start before that container exists.
   - `Containerfile`: an image with Copilot CLI, `git`, `gh`, Node and the OpenSpec CLI, running as a non-root user.
     The base image and the Copilot CLI image are pinned by digest.
   - `run.sh`: builds the image and starts Copilot in a new container.
-    - It takes a repository (`owner/repo`) and reads the token from `GH_TOKEN` in the caller's environment.
+    - It takes a repository (`owner/repo`) and reads the token from `GH_TOKEN` in the caller's environment, and an
+      optional Copilot token from `COPILOT_GITHUB_TOKEN`, because one fine-grained token cannot both run Copilot and
+      push to a selected repository.
     - Inside the container, it clones that repository with the token and starts `copilot --allow-all` in the clone,
       interactively or with the given arguments (for example `-p "<prompt>" --no-ask-user`). `--exec` runs a command,
       such as a shell, in the clone instead.
@@ -37,13 +39,13 @@ runner (#120) cannot start before that container exists.
       caller copies the run directory out and removes the container itself.
   - `smoke-test.sh`: proves that no host path is mounted (also through `<engine> inspect`), that no host proxy setting
     reaches the container, that a planted host file, the host's `~/.ssh` and `gh` login, any socket and any capability
-    are unreachable from the container, that the clone and `--attach` work with the passed token, and that the token
-    appears neither in the output, the clone nor the home directory.
+    are unreachable from the container, that the clone and `--attach` work with the passed token, and that neither token
+    appears in the output, the clone or the home directory.
 - New workflow `.github/workflows/agent-container.yml`: runs `smoke-test.sh` with Podman and with Docker on pull
   requests that change `agent-container/`, `.openspec-version` (a build input of the image) or the workflow itself. It
   is not part of the required `ci` check.
 - `.github/renovate.json`: also updates the image digests in `agent-container/Containerfile`.
-- `README.md`: lists `agent-container/`, describes how to create the fine-grained token and start Copilot in the
+- `README.md`: lists `agent-container/`, describes how to create the fine-grained tokens and start Copilot in the
   container, warns that a copied run directory is untrusted, and says that Renovate also updates the container images.
 
 Story criterion 8 asks for a start "with a given repository and a given token" that clones the repository inside the
@@ -55,7 +57,7 @@ directory would let the agent write `.git/config` or hooks that run on the host 
 ### New Capabilities
 
 - `agent-container`: running Copilot CLI with full permissions in an isolated container that sees no host file or
-  credential except the passed-in token, how it is started, and how its isolation is proven.
+  credential except the passed-in tokens, how it is started, and how its isolation is proven.
 
 ### Modified Capabilities
 
@@ -66,6 +68,6 @@ None. `skill-evals` already requires every eval run to execute in this container
 - New files: `docs/decisions/0003-run-copilot-in-an-isolated-container.md`, `agent-container/Containerfile`,
   `agent-container/run.sh`, `agent-container/smoke-test.sh`, `.github/workflows/agent-container.yml`.
 - Changed files: `.github/renovate.json`, `README.md`.
-- New prerequisite for using the container: Podman or Docker, and a fine-grained token with "Copilot Requests" and the
-  repository permissions the work needs. The rest of the template does not depend on it.
+- New prerequisite for using the container: Podman or Docker, a fine-grained token with the repository permissions the
+  work needs, and one with "Copilot Requests". The rest of the template does not depend on it.
 - Repositories created from the template get the container and its workflow too.

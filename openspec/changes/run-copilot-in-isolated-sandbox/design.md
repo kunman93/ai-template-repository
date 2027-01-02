@@ -7,6 +7,10 @@
   gVisor and Docker Sandboxes are not installed.
 - Copilot CLI authenticates with `COPILOT_GITHUB_TOKEN`, `GH_TOKEN` or `GITHUB_TOKEN`, in that order. A fine-grained
   token needs the "Copilot Requests" permission. `gh` reads `GH_TOKEN`.
+- GitHub offers "Copilot Requests" on a fine-grained token only when its repository access is "Public repositories",
+  which is read-only. So one fine-grained token cannot both run Copilot and push to a selected repository. `run.sh`
+  therefore takes an optional second token in `COPILOT_GITHUB_TOKEN`, which Copilot reads first, while `git` and `gh`
+  read only `GH_TOKEN`.
 - `--allow-all` allows all tools, paths and URLs. In a `-p` run, a request that would prompt is denied, so unattended
   work needs it.
 - GitHub publishes `ghcr.io/github/copilot-cli` per release, with a checksum-verified `copilot` binary on Debian trixie
@@ -29,7 +33,7 @@
 **Goals:**
 
 - One script that starts Copilot with full permissions in a container that sees no host file or credential but the
-  passed token, for a developer and for the eval runner.
+  passed tokens, for a developer and for the eval runner.
 - Smoke tests that prove the isolation on every change to it.
 
 **Non-Goals:**
@@ -37,7 +41,8 @@
 - Network egress filtering. The run needs GitHub and the Copilot API, and ADR 0002 already chose detection over a
   per-host filter.
 - The eval runner (#120). This change gives it `run.sh --keep` and `--attach`; the runner owns the phases, the
-  copy-out and the removal.
+  copy-out and the removal. ADR 0002 says an eval container holds only the run's token, but Copilot needs one too:
+  #120 decides which Copilot token an eval run passes in `COPILOT_GITHUB_TOKEN`.
 - A devcontainer or editor integration. The developer reads the agent's work after `git fetch`.
 - Persistent Copilot state across runs. Each new container starts with an empty `~/.copilot`; only the phases of one
   kept container share it.
@@ -96,29 +101,30 @@
 - `run.sh [--keep <name>] [--exec] <owner/repo> [-- <args>]` and `run.sh --attach <name> [--exec] [-- <args>]` on the
   host.
 - A start:
-  1. Fails fast when the repository, `--keep` or `--attach` argument contains the token (before any message echoes it
-     or an engine sees it), when the repository is missing, `GH_TOKEN` is empty, no engine is found, or with `--keep` a
-     container of that name exists, so the trap of step 5 only ever removes the container this start created.
+  1. Fails fast when the repository, `--keep` or `--attach` argument contains `GH_TOKEN` or `COPILOT_GITHUB_TOKEN`
+     (before any message echoes it or an engine sees it), when the repository is missing, `GH_TOKEN` is empty, no engine
+     is found, or with `--keep` a container of that name exists, so the trap of step 5 only ever removes the container
+     this start created.
   2. Picks the engine: `CONTAINER_ENGINE`, else `podman`, else `docker`.
   3. Builds the image from `agent-container/` with the OpenSpec version as build argument. The build is cached. It
      writes the image ID with `--iidfile`, and the later steps use that ID instead of the tag, because a concurrent
      start can move the shared tag.
   4. Starts the container detached, with `sleep infinity` as its command under the image's `tini`, `--cap-drop=ALL`,
-     `--security-opt=no-new-privileges`, `-e GH_TOKEN` (by name, so the value is not in the process list or shell
-     history), the labels `agent-container=kept` with `--keep` or `agent-container=run` without, and
-     `agent-container.repo=<owner/repo>`, the name from `--keep` or a generated one, and no `--init`, `-v`, `--mount`,
-     `-p`, `--privileged` or socket. Podman gets `--http-proxy=false`, `--env-host=false` and `--unsetenv-all`.
-     `--http-proxy=false` stops it from forwarding the host's proxy variables. On a local Podman, `--env-host=false`
-     overrides an `env_host = true` in `containers.conf`, which would otherwise pass the whole host environment, and
-     which `--unsetenv-all` does not remove. The remote client (macOS, Windows outside WSL2) has no `--env-host` option
-     and does not apply `env_host` at all, which a start through a remote connection on Linux confirmed, so `run.sh`
-     leaves the option out there. It probes with `podman info --format '{{.Host.ServiceIsRemote}}'`: it leaves the
-     option out only when the probe prints exactly `true`, and a failing probe stops the start. `--unsetenv-all` drops
-     every default variable, including the ones an `env` entry of `containers.conf` adds.
-     `run.sh` then passes `PATH`, `HOME` and the other variables the image needs with `-e`, with the values of the
-     image. Docker gets `HTTP_PROXY`, `HTTPS_PROXY`, `FTP_PROXY`, `NO_PROXY`, `ALL_PROXY` and their lower-case forms set empty
-     with `-e`, which overrides the proxies it injects from `~/.docker/config.json`.
-     The build of step 3 gets no host proxy either, because its install scripts run third-party code: Podman builds with
+     `--security-opt=no-new-privileges`, `-e GH_TOKEN` and, when it is set and not empty, `-e COPILOT_GITHUB_TOKEN` (by
+     name, so the value is not in the process list or shell history), the labels `agent-container=kept` with `--keep` or
+     `agent-container=run` without, and `agent-container.repo=<owner/repo>`, the name from `--keep` or a generated one,
+     and no `--init`, `-v`, `--mount`, `-p`, `--privileged` or socket. Podman gets `--http-proxy=false`,
+     `--env-host=false` and `--unsetenv-all`. `--http-proxy=false` stops it from forwarding the host's proxy variables.
+     On a local Podman, `--env-host=false` overrides an `env_host = true` in `containers.conf`, which would otherwise
+     pass the whole host environment, and which `--unsetenv-all` does not remove. The remote client (macOS, Windows
+     outside WSL2) has no `--env-host` option and does not apply `env_host` at all, which a start through a remote
+     connection on Linux confirmed, so `run.sh` leaves the option out there. It probes with `podman info --format
+     '{{.Host.ServiceIsRemote}}'`: it leaves the option out only when the probe prints exactly `true`, and a failing
+     probe stops the start. `--unsetenv-all` drops every default variable, including the ones an `env` entry of
+     `containers.conf` adds. `run.sh` then passes `PATH`, `HOME` and the other variables the image needs with `-e`, with
+     the values of the image. Docker gets `HTTP_PROXY`, `HTTPS_PROXY`, `FTP_PROXY`, `NO_PROXY`, `ALL_PROXY` and their
+     lower-case forms set empty with `-e`, which overrides the proxies it injects from `~/.docker/config.json`. The
+     build of step 3 gets no host proxy either, because its install scripts run third-party code: Podman builds with
      `--http-proxy=false`, and Docker builds with the same variables set empty with `--build-arg`, which overrides the
      proxies of `~/.docker/config.json`.
   5. The trap on `EXIT`, `INT`, `TERM` and `HUP` is set before step 4 starts the container. Step 4 also gives the
@@ -192,18 +198,20 @@
   - `openspec --version` prints the version that the host side passes in. The clone is of the remote's default branch,
     so its `.openspec-version` can differ on a pull request that bumps the version.
   - No variable in the environment holds the proxy sentinel (see the proxy start below).
-  - The token is in no file of the clone (including `.git`), `~/.gitconfig`, `~/.git-credentials`, `~/.config/gh` or
-    `~/.copilot`. CI holds no Copilot token, so there `~/.copilot` stays empty; task 1.5 checks it after real phases.
-- The token search everywhere is `grep -rlFf <(printf '%s\n' "$GH_TOKEN")`, so the token is never on a command line
-  and a hit prints only the file name.
+  - `COPILOT_GITHUB_TOKEN` is set. The host side sets it to a random fake value, because CI holds no Copilot token and
+    the smoke test does not run Copilot.
+  - Neither token is in a file of the clone (including `.git`), `~/.gitconfig`, `~/.git-credentials`, `~/.config/gh`
+    or `~/.copilot`. Without Copilot running, `~/.copilot` stays empty; tasks 1.5 and 2.6 check it after real phases.
+- The token search everywhere is `grep -rlFf <(printf '%s\n' "$GH_TOKEN" "$COPILOT_GITHUB_TOKEN")`, so no token is on a
+  command line and a hit prints only the file name.
 - On the host it sets an `EXIT` trap that removes its kept container before it starts it, so a failed check leaves no
   container. The container name is `agent-container-smoke-` with a random suffix, so the trap cannot remove an
   unrelated container and the README can name the prefix for a smoke test that got SIGKILL. The trap also removes the
   temporary files. It runs with `--keep`, then runs a second command with `--attach` and checks that it sees a marker file
-  the first one wrote in the clone. It searches the captured output for the token as above. `<engine> logs` holds only
+  the first one wrote in the clone. It searches the captured output for both tokens as above. `<engine> logs` holds only
   the output of PID 1 (`sleep`), so it is not searched. With a fake token, so the real one stays off every command
   line, it also passes the token as the repository (alone and as `owner/<token>`), `--keep` and `--attach` argument, and
-  checks that `run.sh` refuses each one without printing it.
+  a fake Copilot token as the repository, and checks that `run.sh` refuses each one without printing it.
 - The proxy start: after the first start has built the image, the host side runs one more short start whose only check
   is the sentinel. For it, it sets `HTTP_PROXY`, `HTTPS_PROXY` and their lower-case forms to a URL with a random
   sentinel password. On Docker it points `DOCKER_CONFIG` at a temporary copy of the user's Docker configuration
